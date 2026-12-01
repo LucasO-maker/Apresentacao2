@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administração em Rede com Windows Server 2022 e AD DS — Apresentação Interativa (24 Slides)</title>
+  <style>
+    /* =========================================================================
+       SWISS INTERNATIONAL TYPOGRAPHIC STYLE + PROFESSIONAL CYAN & WHITE SYSTEM
+       Palette: #FFFFFF, #F0FAFC, #E0F4F8, #0E7490, #155E75, #0891B2, #06B6D4,
+                #082F49, #0F172A, #67E8F9, #A5F3FC
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F0FAFC;
+      --surface-alt: #E0F4F8;
+      --cyan-deep: #0E7490;
+      --cyan-editorial: #155E75;
+      --cyan-vibrant: #0891B2;
+      --cyan-bright: #06B6D4;
+      --ink: #082F49;
+      --ink-alt: #0F172A;
+      --muted: #3A6B7C;
+      --border-dark: #0E7490;
+      --border-mid: #67E8F9;
+      --border-light: #A5F3FC;
+      --font-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+      --header-h: 58px;
+      --footer-h: 54px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.56;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Architectural cyan Swiss grid with subtle ambient breathing */
+    .swiss-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(8, 145, 178, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.065) 1px, transparent 1px);
+      background-size: 8.3333% 120px;
+      animation: gridShift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes gridShift {
+      0% { background-position: 0px 0px; }
+      100% { background-position: 16px 12px; }
+    }
+
+    /* Ambient cyan glow orbs behind editorial surfaces */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(55px);
+      opacity: 0.28;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: 72px;
+      right: -80px;
+      background: radial-gradient(circle, var(--cyan-bright), transparent 70%);
+      animation: floatOrbA 11s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      bottom: 64px;
+      left: -60px;
+      background: radial-gradient(circle, var(--border-mid), transparent 70%);
+      animation: floatOrbB 13s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrbA {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(-28px, 24px) scale(1.08); }
+    }
+
+    @keyframes floatOrbB {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(26px, -20px) scale(1.06); }
+    }
+
+    /* =========================================================================
+       TOP CHROME BAR & PROGRESS HAIRLINE
+       ========================================================================= */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border-dark);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      z-index: 50;
+      user-select: none;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: stretch;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      background: var(--cyan-editorial);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-right: 1px solid var(--border-dark);
+    }
+
+    .brand-square {
+      width: 10px;
+      height: 10px;
+      background: var(--border-light);
+      display: inline-block;
+      transition: transform 0.35s var(--ease-swiss), background-color 0.25s ease;
+    }
+
+    .brand-mark:hover .brand-square {
+      transform: rotate(90deg) scale(1.15);
+      background: #FFFFFF;
+    }
+
+    .section-pill {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-right: 1px solid var(--border-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .ctrl-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: none;
+      border-left: 1px solid var(--border-mid);
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s var(--ease-swiss), color 0.2s var(--ease-swiss), transform 0.15s var(--ease-swiss);
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-alt);
+      color: var(--cyan-editorial);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn.active {
+      background: var(--cyan-deep);
+      color: var(--bg);
+    }
+
+    .progress-track {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--surface-alt);
+      z-index: 49;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan-editorial) 0%, var(--cyan-vibrant) 55%, var(--cyan-bright) 100%);
+      transition: width 0.45s var(--ease-swiss);
+    }
+
+    /* =========================================================================
+       SLIDE STAGE & TRANSITIONS
+       ========================================================================= */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding-top: calc(var(--header-h) + 3px);
+      padding-bottom: var(--footer-h);
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      top: calc(var(--header-h) + 3px);
+      bottom: var(--footer-h);
+      overflow-y: auto;
+      padding: 26px 42px 42px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(22px) scale(0.992);
+      transition: opacity 0.45s var(--ease-swiss), transform 0.55s var(--ease-swiss), visibility 0s linear 0.55s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.45s var(--ease-swiss), transform 0.55s var(--ease-swiss), visibility 0s linear 0s;
+    }
+
+    .slide-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .slide .stagger {
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.45s var(--ease-swiss), transform 0.52s var(--ease-swiss);
+    }
+
+    .slide.active .stagger {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.active .stagger:nth-child(1) { transition-delay: 0.03s; }
+    .slide.active .stagger:nth-child(2) { transition-delay: 0.08s; }
+    .slide.active .stagger:nth-child(3) { transition-delay: 0.13s; }
+    .slide.active .stagger:nth-child(4) { transition-delay: 0.18s; }
+    .slide.active .stagger:nth-child(5) { transition-delay: 0.23s; }
+    .slide.active .stagger:nth-child(6) { transition-delay: 0.28s; }
+
+    /* =========================================================================
+       SWISS EDITORIAL TYPOGRAPHY & CARDS
+       ========================================================================= */
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-dark);
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan-editorial);
+    }
+
+    .kicker-num {
+      font-weight: 700;
+      background: var(--cyan-deep);
+      color: var(--bg);
+      padding: 2px 8px;
+      margin-right: 6px;
+    }
+
+    .slide-title {
+      font-size: clamp(27px, 3.6vw, 44px);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .slide-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(14.5px, 1.35vw, 18px);
+      color: var(--cyan-editorial);
+      margin-bottom: 20px;
+      max-width: 92ch;
+    }
+
+    .lead-p {
+      font-size: 14.8px;
+      line-height: 1.62;
+      color: var(--ink-alt);
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .swiss-box {
+      position: relative;
+      border: 1px solid var(--border-dark);
+      background: var(--bg);
+      padding: 18px 20px;
+      overflow: hidden;
+      transition: transform 0.25s var(--ease-swiss), box-shadow 0.25s var(--ease-swiss), border-color 0.2s ease;
+    }
+
+    .swiss-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan-vibrant), var(--cyan-bright));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-swiss);
+    }
+
+    .swiss-box:hover::before {
+      transform: scaleX(1);
+    }
+
+    .swiss-box:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0px var(--border-mid);
+    }
+
+    .swiss-box.inverted {
+      background: var(--cyan-editorial);
+      color: var(--bg);
+      border-color: var(--cyan-editorial);
+    }
+
+    .swiss-box.inverted .lead-p {
+      color: #F0FAFC;
+    }
+
+    .swiss-box.inverted .box-caption {
+      color: var(--border-light);
+    }
+
+    .swiss-box.inverted:hover {
+      box-shadow: 4px 4px 0px var(--cyan-vibrant);
+    }
+
+    .swiss-box.tinted {
+      background: var(--surface);
+      border-color: var(--border-dark);
+    }
+
+    .swiss-box.cyan-band {
+      background: var(--surface-alt);
+      border-color: var(--cyan-vibrant);
+    }
+
+    .box-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 6px;
+      opacity: 0.92;
+    }
+
+    .box-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      margin-bottom: 8px;
+      color: inherit;
+    }
+
+    .box-caption {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .fala-alunos {
+      border-left: 4px solid var(--cyan-vibrant);
+      background: var(--surface);
+      border-top: 1px solid var(--border-mid);
+      border-right: 1px solid var(--border-mid);
+      border-bottom: 1px solid var(--border-mid);
+      padding: 13px 16px;
+      margin: 12px 0;
+    }
+
+    .fala-alunos-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--cyan-deep);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .fala-alunos p {
+      font-family: var(--font-serif);
+      font-size: 14.2px;
+      line-height: 1.56;
+      color: var(--ink);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-dark);
+      background: var(--bg);
+      margin: 10px 0;
+    }
+
+    table.swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.3px;
+      text-align: left;
+    }
+
+    table.swiss-table th {
+      background: var(--cyan-editorial);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 10.8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border-right: 1px solid var(--cyan-vibrant);
+    }
+
+    table.swiss-table th:last-child {
+      border-right: none;
+    }
+
+    table.swiss-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      vertical-align: top;
+      color: var(--ink-alt);
+    }
+
+    table.swiss-table td strong {
+      color: var(--ink);
+    }
+
+    table.swiss-table td:last-child {
+      border-right: none;
+    }
+
+    table.swiss-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.swiss-table tbody tr {
+      transition: background-color 0.16s ease;
+    }
+
+    table.swiss-table tbody tr:hover {
+      background: var(--surface);
+    }
+
+    /* Step list */
+    .step-list {
+      list-style: none;
+      counter-reset: step-counter;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .step-item {
+      counter-increment: step-counter;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--border-mid);
+      padding: 11px 13px;
+      background: var(--bg);
+      font-size: 13.8px;
+      line-height: 1.55;
+      color: var(--ink-alt);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ease-swiss);
+    }
+
+    .step-item:hover {
+      border-color: var(--border-dark);
+      background: var(--surface);
+      transform: translateX(3px);
+    }
+
+    .step-item::before {
+      content: counter(step-counter, decimal-leading-zero);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      background: var(--cyan-deep);
+      color: var(--bg);
+      height: 26px;
+      width: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Code & Copy */
+    .cmd-block {
+      background: var(--cyan-editorial);
+      color: var(--bg);
+      border: 1px solid var(--border-dark);
+      padding: 10px 13px;
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      line-height: 1.48;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+
+    .cmd-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--border-light);
+    }
+
+    .copy-btn {
+      background: var(--bg);
+      color: var(--cyan-editorial);
+      border: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--border-light);
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .copy-btn.copied {
+      background: var(--surface-alt);
+      color: var(--cyan-deep);
+    }
+
+    code.inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-mid);
+      padding: 1px 6px;
+      color: var(--cyan-editorial);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       HERO & TYPEWRITER ANIMATION (SLIDE 01/24)
+       ========================================================================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 0.68fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .typewriter-box {
+      border: 1.5px solid var(--border-dark);
+      padding: 24px;
+      background: var(--bg);
+      position: relative;
+      box-shadow: 6px 6px 0px var(--surface-alt);
+    }
+
+    .typewriter-heading {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      min-height: 2.15em;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 0.52ch;
+      height: 0.88em;
+      background: var(--cyan-vibrant);
+      vertical-align: -0.08em;
+      margin-left: 3px;
+      animation: blinkCursor 0.88s steps(1, end) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .replay-type-btn {
+      margin-top: 10px;
+      background: var(--surface);
+      color: var(--cyan-editorial);
+      border: 1px solid var(--border-dark);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .replay-type-btn:hover {
+      background: var(--cyan-deep);
+      color: var(--bg);
+    }
+
+    .team-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .team-chip {
+      border: 1px solid var(--border-light);
+      padding: 6px 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--surface);
+      color: var(--cyan-editorial);
+      transition: all 0.22s var(--ease-swiss);
+    }
+
+    .team-chip:hover {
+      background: var(--cyan-bright);
+      color: var(--ink);
+      border-color: var(--ink);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================================
+       SVG MOTION GRAPHICS & REACTIVE SLIDE ANIMATIONS
+       ========================================================================= */
+    .svg-frame {
+      border: 1px solid var(--border-dark);
+      background: var(--bg);
+      padding: 16px;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .draw-line {
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+      transition: stroke-dashoffset 1.15s var(--ease-swiss);
+    }
+
+    .slide.active .draw-line {
+      stroke-dashoffset: 0;
+    }
+
+    .pulse-node {
+      animation: pulseCyan 2.8s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes pulseCyan {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.028); }
+    }
+
+    .badge-metric {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-mid);
+      font-family: var(--font-mono);
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge-metric strong {
+      font-size: 18px;
+      color: var(--cyan-deep);
+    }
+
+    .badge-metric span {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       INTERACTIVE SIMULATORS & CHECKLIST
+       ========================================================================= */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .sim-pill {
+      border: 1px solid var(--border-dark);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s var(--ease-swiss);
+    }
+
+    .sim-pill:hover {
+      background: var(--surface-alt);
+    }
+
+    .sim-pill.selected {
+      background: var(--cyan-deep);
+      color: var(--bg);
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .folder-card {
+      border: 1px solid var(--border-dark);
+      padding: 11px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.2s var(--ease-swiss);
+    }
+
+    .folder-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 3px 3px 0 var(--border-mid);
+    }
+
+    .folder-card.allowed {
+      background: var(--cyan-editorial);
+      color: var(--bg);
+      border-color: var(--cyan-editorial);
+    }
+
+    .folder-card.denied {
+      background: var(--surface);
+      color: var(--muted);
+      border-style: dashed;
+      border-color: var(--border-mid);
+    }
+
+    .folder-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 6px;
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1px solid currentColor;
+    }
+
+    .gpo-step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border-dark);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 9px 13px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 7px;
+      transition: all 0.2s var(--ease-swiss);
+    }
+
+    .gpo-step-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .gpo-step-btn.active {
+      background: var(--cyan-deep);
+      color: var(--bg);
+      transform: translateX(4px);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-mid);
+      background: var(--bg);
+      margin-bottom: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.18s ease;
+    }
+
+    .check-row:hover {
+      background: var(--surface);
+    }
+
+    .check-row input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: #0891B2;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .check-row.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       INDEX DRAWER & SEARCH MODAL
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 47, 73, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 80;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(490px, 95vw);
+      background: var(--bg);
+      border-left: 2px solid var(--border-dark);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.35s var(--ease-swiss);
+    }
+
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1.5px solid var(--border-dark);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-dark);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--ink);
+      margin-top: 12px;
+      outline: none;
+    }
+
+    .drawer-search:focus {
+      background: var(--bg);
+      box-shadow: 3px 3px 0 var(--border-mid);
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 20px 24px;
+    }
+
+    .index-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 10px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border-light);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      background: transparent;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      color: var(--ink);
+      transition: background-color 0.15s ease;
+    }
+
+    .index-item:hover {
+      background: var(--surface);
+    }
+
+    .index-item.current {
+      background: var(--cyan-deep);
+      color: var(--bg);
+    }
+
+    /* =========================================================================
+       BOTTOM BAR & TOAST
+       ========================================================================= */
+    .footerbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--footer-h);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1.5px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 50;
+      user-select: none;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border-dark);
+      padding: 7px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.18s var(--ease-swiss);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--cyan-deep);
+      color: var(--bg);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--cyan-editorial);
+    }
+
+    .practical-only {
+      display: none;
+    }
+
+    body.practical-mode .practical-only {
+      display: block;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: calc(var(--footer-h) + 14px);
+      right: 20px;
+      background: var(--cyan-editorial);
+      color: var(--bg);
+      border: 1px solid var(--border-light);
+      padding: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      z-index: 120;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .section-pill {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .slide {
+        padding: 18px 16px 36px;
+      }
+      .brand-mark {
+        padding: 0 12px;
+        font-size: 10.5px;
+      }
+      .ctrl-btn {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+      .nav-btn {
+        padding: 6px 10px;
+        font-size: 10.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="swiss-grid-bg" aria-hidden="true"></div>
+  <div class="ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb orb-2" aria-hidden="true"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark">
+        <span class="brand-square"></span>
+        <span>SENAI // 1DT // WS2022</span>
+      </div>
+      <div class="section-pill" id="topbarSection">01 — CAPA &amp; APRESENTAÇÃO DA EQUIPE</div>
+    </div>
+    <div class="topbar-right">
+      <button class="ctrl-btn" id="btnPracticalMode" type="button" title="Alternar modo Guia Prático / Checklist">
+        <span>Modo Prático</span>
+      </button>
+      <button class="ctrl-btn" id="btnIndexToggle" type="button" title="Abrir Índice e Busca de Slides (G)">
+        <span>Índice [G]</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- MAIN STAGE (24 SLIDES) -->
+  <main class="stage" id="stage" tabindex="0">
+
+    <!-- SLIDE 01/24 -->
+    <section class="slide active" data-section="01 — CAPA &amp; APRESENTAÇÃO DA EQUIPE" data-title="01. Capa, Resumo e Equipe 1DT">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">SLIDE 01</span> ESCOLA SENAI SUÍÇO-BRASILEIRA “PAULO ERNESTO TOLLE”</span>
+          <span>CURSO TÉCNICO EM DESENVOLVIMENTO DE SISTEMAS • TURMA 1DT • TARDE • SÃO PAULO, 2026</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="typewriter-box stagger">
+            <div class="box-label">
+              <span>PROJETO INTEGRADO DE REDES CORPORATIVAS</span>
+              <span>WINDOWS SERVER 2022 &amp; AD DS</span>
+            </div>
+            <h1 class="typewriter-heading" id="heroTypewriter"></h1>
+            <p class="lead-p">
+              Bom dia / boa tarde a todos! Nós somos <strong>Julio, Kevin, Lucas e Samuel</strong>, alunos da <strong>Turma 1DT</strong> da Escola SENAI Suíço-Brasileira “Paulo Ernesto Tolle”, orientados pelo <strong>Prof. Anderson Delgado Fontes</strong>. Neste trabalho, projetamos, configuramos e validamos um ambiente corporativo completo com <strong>Windows Server 2022</strong> e <strong>Active Directory Domain Services (AD DS)</strong>.
+            </p>
+            <div class="fala-alunos">
+              <span class="fala-alunos-tag">Nossa Fala na Apresentação</span>
+              <p>
+                Decidimos construir uma apresentação interativa com <strong>24 slides</strong> para explicar não só os passos que executamos no laboratório (<code class="inline-code">Guia_2.txt</code> / <code class="inline-code">Guia_3.txt</code>), mas o fundamento técnico por trás de cada decisão: rede isolada no VirtualBox, pós-instalação, floresta <code class="inline-code">empresa.local</code>, OUs, 11 usuários, 6 grupos de segurança, volume NTFS de 5 GB (<code class="inline-code">X:</code>), ingresso de estação cliente e GPO.
+              </p>
+            </div>
+            <button class="replay-type-btn" id="replayTypeBtn" type="button">↻ Repetir animação de digitação</button>
+          </div>
+
+          <div class="stagger" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="swiss-box inverted">
+              <div class="box-label">
+                <span>EQUIPE AUTORA</span>
+                <span>TURMA 1DT • 2026</span>
+              </div>
+              <div class="team-chips" style="margin-top: 10px;">
+                <span class="team-chip">Julio</span>
+                <span class="team-chip">Kevin</span>
+                <span class="team-chip">Lucas</span>
+                <span class="team-chip">Samuel</span>
+              </div>
+              <p class="box-caption">Orientador: Prof. Anderson Delgado Fontes • São Paulo, 2026</p>
+            </div>
+
+            <div class="swiss-box tinted">
+              <div class="box-label">
+                <span>PALAVRAS-CHAVE</span>
+                <span>ÍNDICE CONCEITUAL</span>
+              </div>
+              <p style="font-size: 13.3px; line-height: 1.6; color: var(--ink-alt);">
+                <strong>Windows Server 2022</strong> • <strong>Active Directory</strong> • <strong>Controlador de domínio</strong> • <strong>Unidades Organizacionais</strong> • <strong>Política de Grupo</strong> • <strong>DNS</strong> • <strong>NTFS</strong> • <strong>Kerberos</strong>
+              </p>
+            </div>
+
+            <div class="swiss-box cyan-band">
+              <div class="box-label">
+                <span>MÉTODO DE EVIDÊNCIA</span>
+                <span>AUDITORIA VISUAL</span>
+              </div>
+              <p style="font-size: 13.3px; color: var(--ink-alt);">
+                Conforme o guia, todas as capturas da nossa bancada registram a <strong>TELA INTEIRA mostrando o relógio com data e hora no canto inferior</strong> (ex.: <code class="inline-code">25/11/2026</code>), destacando as configurações aplicadas.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="swiss-box stagger" style="margin-top: 18px;">
+          <div class="box-label">
+            <span>VISÃO GERAL DO RESUMO DO TRABALHO</span>
+            <span>DA BANCADA AO TESTE DE ACESSO</span>
+          </div>
+          <p class="lead-p" style="margin-bottom: 0;">
+            Em resumo, montamos e documentamos uma infraestrutura de rede fictícia com o <strong>Windows Server 2022</strong>: realizamos configurações pós-instalação (fuso <code class="inline-code">(UTC-03:00) Brasília</code>, nome do host <code class="inline-code">SRV-AD01</code> em <code class="inline-code">WORKGROUP</code>, IP estático <code class="inline-code">192.168.10.10</code> com DNS <code class="inline-code">192.168.10.10</code> / <code class="inline-code">127.0.0.1</code> e desativação do IE ESC), promovemos o servidor a controlador de domínio com <strong>AD DS</strong> e <strong>DNS</strong> para o domínio <code class="inline-code">empresa.local</code> (NetBIOS <code class="inline-code">EMPRESA</code>), estruturamos a OU <code class="inline-code">Departamentos</code> e seis OUs departamentais com <strong>11 usuários</strong> e <strong>6 grupos de segurança</strong> (Escopo Global), criamos sete pastas em um volume de <strong>5 GB</strong> (<code class="inline-code">X:</code>, formatado em NTFS) com permissões por departamento e <code class="inline-code">PUBLICO</code> compartilhado entre os grupos, ingressamos uma estação cliente Windows (<code class="inline-code">192.168.10.50</code>) no domínio e aplicamos a GPO <code class="inline-code">GPO-Bloqueio-PainelControle</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02/24 -->
+    <section class="slide" data-section="02 — CONTEXTUALIZAÇÃO, OBJETIVOS & METODOLOGIA" data-title="02. Contextualização, Objetivo Geral e Objetivos Específicos">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">SLIDE 02</span> CONTEXTUALIZAÇÃO &amp; OBJETIVOS</span>
+          <span>PROBLEMA DA REDE DESCENTRALIZADA • OBJETIVO GERAL • OBJETIVOS ESPECÍFICOS</span>
+        </div>
+        <h2 class="slide-title stagger">Contextualização, Objetivo Geral e Específicos</h2>
+        <p class="slide-subtitle stagger">Por que centralizar identidade, permissões NTFS e políticas em uma rede corporativa e o que buscamos entregar.</p>
+
+        <div class="grid-2">
+          <div class="stagger" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="swiss-box">
+              <div class="box-label"><span>CONTEXTUALIZAÇÃO DO PROBLEMA</span><span>AMBIENTE CORPORATIVO FICTÍCIO</span></div>
+              <p class="lead-p">
+                Em redes sem gerenciamento centralizado, cada máquina mantém contas locais isoladas, senhas dispersas, configurações manuais repetitivas e pastas sem segregação por setor — o que compromete a <strong>segurança</strong>, a <strong>organização</strong>, a <strong>disponibilidade</strong> e a <strong>governança</strong>.
+              </p>
+              <p class="lead-p" style="margin-bottom: 0;">
+                Para estruturar um ambiente corporativo fictício confiável, implementamos no laboratório uma rede isolada com <strong>Windows Server 2022</strong>, <strong>AD DS</strong>, <strong>DNS</strong>, volume <strong>NTFS</strong> dedicado e <strong>Política de Grupo (GPO)</strong>.
+              </p>
+            </div>
+
+            <div class="swiss-box inverted">
+              <div class="box-label"><span>OBJETIVO GERAL</span><span>META CENTRAL DO PROJETO</span></div>
+              <p class="lead-p" style="margin-bottom: 0;">
+                Projetar, instalar, configurar e validar uma rede corporativa fictícia baseada em <strong>Windows Server 2022</strong> e <strong>Active Directory Domain Services (AD DS)</strong> no <strong>Oracle VirtualBox</strong>, centralizando identidades, segmentando o acesso a arquivos no volume <code style="color: var(--border-light);">X:</code> e aplicando políticas de grupo na estação cliente.
+              </p>
+            </div>
+          </div>
+
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>OBJETIVOS ESPECÍFICOS</span><span>ETAPAS VERIFICÁVEIS DO PROJETO</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div><strong>Identidade e autenticação centralizadas:</strong> Promover <code class="inline-code">SRV-AD01</code> a controlador de domínio da floresta <code class="inline-code">empresa.local</code> (NetBIOS <code class="inline-code">EMPRESA</code>), cadastrando <strong>11 usuários</strong> e <strong>6 grupos de segurança</strong> (escopo Global) em uma estrutura hierárquica de OUs (<code class="inline-code">Departamentos</code> e seis setores).</div></li>
+              <li class="step-item"><div><strong>Disponibilidade e resolução DNS:</strong> Configurar endereçamento IP estático (<code class="inline-code">192.168.10.10</code> no servidor e <code class="inline-code">192.168.10.50</code> no cliente) e serviço <strong>DNS</strong> para localização de controladores de domínio, além de sincronia horária (<code class="inline-code">(UTC-03:00) Brasília</code>) para o protocolo <strong>Kerberos</strong>.</div></li>
+              <li class="step-item"><div><strong>Segurança e segmentação NTFS:</strong> Provisionar um disco virtual VDI de <strong>5 GB</strong> formatado em <strong>NTFS</strong> na letra <code class="inline-code">X:</code> (rótulo <code class="inline-code">Dados</code>) com <strong>7 pastas</strong>, desabilitando herança indevida e aplicando permissão <code class="inline-code">Modificar</code> por departamento e em <code class="inline-code">PUBLICO</code>.</div></li>
+              <li class="step-item"><div><strong>Padronização, governança e auditoria:</strong> Ingressar a estação cliente no domínio <code class="inline-code">empresa.local</code>, aplicar a <code class="inline-code">GPO-Bloqueio-PainelControle</code>, validar o acesso real com usuário do domínio (ex.: <code class="inline-code">sandra</code>) e documentar cada verificação com capturas em tela inteira mostrando data e hora.</div></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="fala-alunos stagger">
+          <span class="fala-alunos-tag">Como Apresentamos Este Slide</span>
+          <p>
+            Explicamos que cada objetivo específico se conecta diretamente às Etapas 1 a 6 do guia prático (<code class="inline-code">Guia_2.txt</code> / <code class="inline-code">Guia_3.txt</code>) e aos critérios de verificação <code class="inline-code">[Verificacao]</code> que testamos na bancada.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03/24 -->
+    <section class="slide" data-section="02 — CONTEXTUALIZAÇÃO, OBJETIVOS & METODOLOGIA" data-title="03. Metodologia do Laboratório e Alinhamento ao Guia">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">SLIDE 03</span> METODOLOGIA EXPERIMENTAL &amp; ALINHAMENTO AO GUIA</span>
+          <span>ORACLE VIRTUALBOX • INTNET • EVIDÊNCIAS COM RELÓGIO • VERIFICAÇÃO CRUZADA</span>
+        </div>
+        <h2 class="slide-title stagger">Metodologia e Alinhamento ao Guia Prático</h2>
+        <p class="slide-subtitle stagger">Como garantimos reprodutibilidade, isolamento de rede e rastreabilidade em cada etapa do laboratório.</p>
+
+        <div class="stagger" style="margin-bottom: 16px;">
+          <div class="badge-metric"><strong>01</strong><span>Floresta &amp; Domínio (empresa.local)</span></div>
+          <div class="badge-metric"><strong>07</strong><span>OUs (Departamentos + 6 Setores)</span></div>
+          <div class="badge-metric"><strong>11</strong><span>Usuários do Domínio</span></div>
+          <div class="badge-metric"><strong>06</strong><span>Grupos de Segurança (Global)</span></div>
+          <div class="badge-metric"><strong>05 GB</strong><span>Volume NTFS (X:) em 7 Pastas</span></div>
+          <div class="badge-metric"><strong>16</strong><span>Figuras + 9 Esquemas + 9 Tabelas</span></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>01 // ISOLAMENTO EM VIRTUALBOX</span><span>REDE INTERNA INTNET</span></div>
+            <div class="box-title">Bancada Virtualizada e Controlada</div>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Utilizamos o <strong>Oracle VirtualBox</strong> com o <em>Adaptador 1</em> em <strong>Rede Interna (<code class="inline-code">intnet</code>)</strong> na sub-rede <code class="inline-code">192.168.10.0/24</code>, garantindo que <code class="inline-code">WS2022-DC01</code> e <code class="inline-code">Cliente-Win10/11</code> se comuniquem isolados da rede física e sem interferência externa.
+            </p>
+          </div>
+
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>02 // EVIDÊNCIAS EM TELA INTEIRA</span><span>RELÓGIO COM DATA E HORA</span></div>
+            <div class="box-title">Dica Geral do Guia Aplicada</div>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Seguimos a orientação do guia de capturar a <strong>TELA INTEIRA mostrando o relógio com data e hora no canto inferior</strong> em cada etapa importante e destacar as configurações aplicadas (como nas evidências de <code class="inline-code">25/11/2026</code>).
+            </p>
+          </div>
+
+          <div class="swiss-box cyan-band stagger">
+            <div class="box-label"><span>03 // CHECAGEM [VERIFICACAO]</span><span>GUI + CMD + POWERSHELL</span></div>
+            <div class="box-title">Validação em Cada Etapa</div>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Conferimos cada critério <code class="inline-code">[Verificacao]</code> das Etapas 1 a 6 por inspeção visual (<code class="inline-code">sysdm.cpl</code>, <code class="inline-code">ncpa.cpl</code>, <code class="inline-code">diskmgmt.msc</code>, ADUC, GPMC), comandos (<code class="inline-code">ipconfig /all</code>, <code class="inline-code">icacls</code>, <code class="inline-code">gpupdate /force</code>) e teste prático de logon.
+            </p>
+          </div>
+        </div>
+
+        <div class="fala-alunos stagger">
+          <span class="fala-alunos-tag">Como Dividimos a Apresentação</span>
+          <p>
+            Nos slides 04 a 12 apresentamos a <strong>Fundamentação Teórica</strong> (seções 1.1.1 a 1.1.9 e cascata de GPO); no slide 13 mostramos a <strong>Correlação Teoria x Prática (Tabela 2)</strong>; e nos slides 14 a 24 detalhamos o <strong>Guia de Laboratório (Etapas 1 a 6) e Manual Técnico (seções 1.2.1 a 1.2.10)</strong>, simuladores e checklist.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="04. 1.1.1 Servidores de Rede e Windows Server 2022">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.1</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>MODELO CLIENTE-SERVIDOR • KUROSE; ROSS (2021) • WINDOWS SERVER 2022</span>
+        </div>
+        <h2 class="slide-title stagger">Servidores de Rede e Windows Server 2022</h2>
+        <p class="slide-subtitle stagger">Como o modelo cliente-servidor sustenta serviços contínuos e por que o Windows Server 2022 centraliza a administração.</p>
+
+        <div class="grid-2">
+          <div class="stagger" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="swiss-box">
+              <div class="box-label"><span>FUNDAMENTO DE REDES</span><span>KUROSE; ROSS, 2021</span></div>
+              <p class="lead-p">
+                Nas redes corporativas, os serviços costumam seguir o <strong>modelo cliente-servidor</strong>, no qual um servidor permanece continuamente em operação para atender às requisições das máquinas clientes (KUROSE; ROSS, 2021).
+              </p>
+              <p class="lead-p" style="margin-bottom: 0;">
+                O <strong>Windows Server 2022</strong>, sistema operacional de servidor da Microsoft utilizado nesta atividade, permite instalar funções de rede — como o <strong>AD DS</strong> — que centralizam a administração de <strong>usuários</strong>, <strong>computadores</strong> e <strong>recursos</strong> da empresa. É essa centralização que garante a organização e a segurança exigidas pela infraestrutura corporativa fictícia.
+              </p>
+            </div>
+
+            <div class="fala-alunos">
+              <span class="fala-alunos-tag">Explicação da Equipe</span>
+              <p>
+                Enquanto uma estação de trabalho atende a um usuário no dia a dia, o servidor fica pronto o tempo todo para responder consultas de autenticação, resolução de nomes, entrega de políticas e acesso a pastas.
+              </p>
+            </div>
+          </div>
+
+          <div class="svg-frame stagger">
+            <div class="box-label"><span>DIAGRAMA ANIMADO — FLUXO CLIENTE-SERVIDOR</span><span>SVG MOTION</span></div>
+            <svg viewBox="0 0 540 315" role="img" aria-label="Diagrama animado de modelo cliente-servidor com Windows Server 2022">
+              <rect x="155" y="18" width="230" height="88" fill="#155E75" stroke="#0E7490" stroke-width="2" class="pulse-node" />
+              <text x="270" y="46" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">WINDOWS SERVER 2022</text>
+              <text x="270" y="66" fill="#A5F3FC" font-family="monospace" font-size="11" text-anchor="middle">SRV-AD01 • AD DS • DNS</text>
+              <text x="270" y="86" fill="#FFFFFF" font-family="monospace" font-size="10.5" text-anchor="middle">192.168.10.10 • empresa.local</text>
+
+              <line x1="210" y1="106" x2="82" y2="205" stroke="#0891B2" stroke-width="2" class="draw-line" />
+              <line x1="270" y1="106" x2="270" y2="205" stroke="#0891B2" stroke-width="2" class="draw-line" />
+              <line x1="330" y1="106" x2="458" y2="205" stroke="#0891B2" stroke-width="2" class="draw-line" />
+
+              <circle r="5" fill="#06B6D4">
+                <animateMotion path="M 210,106 L 82,205" dur="2.2s" repeatCount="indefinite" />
+              </circle>
+              <circle r="5" fill="#0E7490">
+                <animateMotion path="M 270,106 L 270,205" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
+              </circle>
+              <circle r="5" fill="#06B6D4">
+                <animateMotion path="M 330,106 L 458,205" dur="2.2s" begin="1.4s" repeatCount="indefinite" />
+              </circle>
+
+              <rect x="20" y="205" width="124" height="82" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.5" />
+              <text x="82" y="232" fill="#082F49" font-family="sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">AUTENTICAÇÃO</text>
+              <text x="82" y="250" fill="#155E75" font-family="monospace" font-size="10" text-anchor="middle">Logon &amp; Kerberos</text>
+              <text x="82" y="268" fill="#3A6B7C" font-family="monospace" font-size="9.5" text-anchor="middle">EMPRESA\usuario</text>
+
+              <rect x="208" y="205" width="124" height="82" fill="#E0F4F8" stroke="#0E7490" stroke-width="1.5" />
+              <text x="270" y="232" fill="#082F49" font-family="sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">POLÍTICAS (GPO)</text>
+              <text x="270" y="250" fill="#155E75" font-family="monospace" font-size="10" text-anchor="middle">OUs &amp; Templates</text>
+              <text x="270" y="268" fill="#3A6B7C" font-family="monospace" font-size="9.5" text-anchor="middle">gpupdate /force</text>
+
+              <rect x="396" y="205" width="124" height="82" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.5" />
+              <text x="458" y="232" fill="#082F49" font-family="sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">ARQUIVOS (X:\)</text>
+              <text x="458" y="250" fill="#155E75" font-family="monospace" font-size="10" text-anchor="middle">ACLs NTFS &amp; Grupos</text>
+              <text x="458" y="268" fill="#3A6B7C" font-family="monospace" font-size="9.5" text-anchor="middle">7 Pastas / 5 GB</text>
+            </svg>
+            <p class="box-caption">Servidor em operação contínua atendendo estações clientes na rede corporativa.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="05. 1.1.2 Pós-Instalação: Host e IP Estático">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.2A</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>RENOMEAÇÃO DO HOST • ENDEREÇO IP ESTÁTICO • LOCALIZAÇÃO DE DCs VIA DNS</span>
+        </div>
+        <h2 class="slide-title stagger">Pós-Instalação: Nome do Host e IP Estático</h2>
+        <p class="slide-subtitle stagger">Por que definir nome de host e endereço IP fixo antes de promover o servidor é crítico para o domínio.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>01 // NOME DO HOST (SRV-AD01)</span><span>IDENTIDADE DE REDE</span></div>
+            <div class="box-title">Padronização Antes da Promoção</div>
+            <p class="lead-p" style="margin-bottom: 0;">
+              A renomeação do host identifica o servidor na rede de forma clara e permanente (no laboratório: <code class="inline-code">SRV-AD01</code>, inicialmente em <code class="inline-code">WORKGROUP</code>), substituindo nomes aleatórios gerados na instalação. Definir esse nome antes de instalar e promover o AD DS evita inconsistências posteriores em registros DNS e nomes de serviços do controlador de domínio.
+            </p>
+          </div>
+
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>02 // ENDEREÇO IP ESTÁTICO</span><span>MICROSOFT, [S.D.]C</span></div>
+            <div class="box-title">Estabilidade para o DNS e Localização de DCs</div>
+            <p class="lead-p" style="margin-bottom: 0;">
+              A definição de endereço IP estático é necessária porque o <strong>DNS</strong> fornece o serviço de resolução de nomes usado para localizar os controladores de domínio; se o endereço do servidor mudasse, os clientes deixariam de encontrá-lo.
+            </p>
+          </div>
+        </div>
+
+        <div class="fala-alunos stagger">
+          <span class="fala-alunos-tag">O Que Aprendemos na Prática</span>
+          <p>
+            Se o IP de um controlador de domínio ficasse dinâmico e mudasse, os registros SRV/A no DNS e os clientes apontando para <code class="inline-code">192.168.10.10</code> perderiam a referência exata do servidor. Fixar o IP garante previsibilidade na rede interna <code class="inline-code">intnet</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 06/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="06. 1.1.2 Pós-Instalação: Fuso Horário, Kerberos e IE ESC">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.2B</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>KERBEROS (5 MINUTOS) • ATAQUES DE REPETIÇÃO • IE ESC (MICROSOFT, [S.D.]G, [S.D.]N)</span>
+        </div>
+        <h2 class="slide-title stagger">Fuso Horário, Kerberos e IE ESC</h2>
+        <p class="slide-subtitle stagger">Sincronia de relógios como mecanismo de defesa contra ataques de repetição e papel do IE ESC no laboratório.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box inverted stagger">
+            <div class="box-label"><span>KERBEROS &amp; TOLERÂNCIA DE 5 MINUTOS</span><span>MICROSOFT, [S.D.]N</span></div>
+            <div class="box-title">Por Que o Fuso Horário É Questão de Segurança</div>
+            <p class="lead-p" style="margin-bottom: 0;">
+              O ajuste do fuso horário (<code class="inline-code">(UTC-03:00) Brasília</code>) também é uma configuração de segurança, e não apenas de conveniência. O protocolo <strong>Kerberos</strong> usa carimbos de tempo para evitar ataques de repetição e, para que funcionem, os relógios do cliente e do controlador de domínio precisam estar o mais sincronizados possível, sendo recomendada uma tolerância de <strong>5 minutos</strong> (MICROSOFT, [s.d.]n).
+            </p>
+          </div>
+
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>IE ENHANCED SECURITY CONFIGURATION</span><span>MICROSOFT, [S.D.]G</span></div>
+            <div class="box-title">Segurança Reforçada vs. Usabilidade em Teste</div>
+            <p class="lead-p" style="margin-bottom: 0;">
+              A <strong>Configuração de Segurança Reforçada do Internet Explorer (IE ESC)</strong> reduz a exposição do servidor a ataques por meio de conteúdo da web e de scripts, mas pode prejudicar a navegação. Por isso, ela é desativada no servidor de laboratório para permitir o acesso a páginas e recursos necessários à atividade.
+            </p>
+          </div>
+        </div>
+
+        <div class="fala-alunos stagger">
+          <span class="fala-alunos-tag">Dica da Equipe Para Quem For Repetir o Laboratório</span>
+          <p>
+            Sempre confira se o fuso está em <code class="inline-code">(UTC-03:00) Brasília</code> tanto no servidor quanto na estação cliente. Se um relógio atrasar ou adiantar mais de 5 minutos, o tíquete Kerberos pode ser rejeitado e o logon ou acesso de rede no domínio falhará.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="07. 1.1.3 Active Directory Domain Services (AD DS)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.3</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>AUTENTICAÇÃO • POLÍTICAS • GERENCIAMENTO CENTRALIZADO • MICROSOFT ([S.D.]B, [S.D.]D, [S.D.]K)</span>
+        </div>
+        <h2 class="slide-title stagger">Active Directory Domain Services (AD DS)</h2>
+        <p class="slide-subtitle stagger">O serviço de diretório que armazena objetos e transforma o servidor em controlador de domínio.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>DEFINIÇÃO E FUNÇÃO</span><span>MICROSOFT, [S.D.]K</span></div>
+            <p class="lead-p">
+              O <strong>AD DS</strong> é um sistema que oferece recursos como <em>“autenticação, imposição de configurações de política e gerenciamento centralizado de usuários e computadores”</em> (MICROSOFT, [s.d.]k, tradução nossa).
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Um servidor que executa o AD DS é chamado de <strong>controlador de domínio</strong>. O diretório mantido por ele armazena <strong>objetos</strong> como usuários, computadores e grupos — por isso, promover o servidor a controlador de domínio cria a base de toda a infraestrutura da atividade.
+            </p>
+          </div>
+
+          <div class="grid-2" style="gap: 12px;">
+            <div class="swiss-box tinted stagger">
+              <div class="box-label"><span>01</span><span>AUTENTICAÇÃO</span></div>
+              <p class="lead-p" style="font-size: 13.5px; margin-bottom: 0;">Verifica a identidade de usuários e computadores que acessam o domínio.</p>
+            </div>
+            <div class="swiss-box tinted stagger">
+              <div class="box-label"><span>02</span><span>POLÍTICAS</span></div>
+              <p class="lead-p" style="font-size: 13.5px; margin-bottom: 0;">Aplica configurações centralizadas (GPOs) sobre objetos da rede.</p>
+            </div>
+            <div class="swiss-box cyan-band stagger">
+              <div class="box-label"><span>03</span><span>OBJETOS</span></div>
+              <p class="lead-p" style="font-size: 13.5px; margin-bottom: 0;">Representa usuários, grupos, computadores e OUs no banco do diretório.</p>
+            </div>
+            <div class="swiss-box cyan-band stagger">
+              <div class="box-label"><span>04</span><span>DOMÍNIO</span></div>
+              <p class="lead-p" style="font-size: 13.5px; margin-bottom: 0;">Agrupa objetos sob o mesmo nome DNS e políticas compartilhadas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="08. 1.1.4 Promoção a Controlador de Domínio, DNS, NetBIOS e DSRM">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.4</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>INSTALL-ADDSFOREST • DNS • NETBIOS (≤ 15 CHARS) • DSRM • MICROSOFT ([S.D.]A, [S.D.]L, [S.D.]M)</span>
+        </div>
+        <h2 class="slide-title stagger">Promoção a Controlador de Domínio e DNS</h2>
+        <p class="slide-subtitle stagger">Parâmetros obrigatórios da promoção, papel do DNS e do Catálogo Global e função da senha DSRM.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>PROMOÇÃO, DOMÍNIO RAIZ &amp; NETBIOS</span><span>MICROSOFT, [S.D.]M</span></div>
+            <p class="lead-p">
+              O AD DS pode ser instalado pelo <strong>Gerenciador do Servidor</strong> ou pelo <strong>Windows PowerShell</strong> (como no cmdlet <code class="inline-code">Install-ADDSForest</code>).
+            </p>
+            <p class="lead-p">
+              O <strong>domínio raiz</strong> deve seguir as convenções de nomes do DNS e ser diferente do nome DNS externo da organização (no laboratório: <code class="inline-code">empresa.local</code>).
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Já o <strong>nome NetBIOS</strong>, no <code class="inline-code">Install-ADDSForest</code>, deve ser um nome de um único rótulo, com no máximo <strong>15 caracteres</strong> (no nosso laboratório: <code class="inline-code">EMPRESA</code>).
+            </p>
+          </div>
+
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>DNS, CATÁLOGO GLOBAL &amp; DSRM</span><span>MICROSOFT, [S.D.]A, [S.D.]L</span></div>
+            <p class="lead-p">
+              O <strong>DNS</strong> fornece a resolução de nomes da qual o domínio depende para localizar serviços e controladores de domínio, enquanto o <strong>Catálogo Global</strong> auxilia consultas na floresta.
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              A <strong>senha DSRM</strong> (<em>Modo de Restauração dos Serviços de Diretório</em>) é exigida para operações <strong>offline</strong> de manutenção do AD DS.
+            </p>
+          </div>
+        </div>
+
+        <div class="fala-alunos stagger">
+          <span class="fala-alunos-tag">Por Que Guardamos a Senha do DSRM com Cuidado?</span>
+          <p>
+            Ela não é a senha normal de logon diário do Administrador: ela é usada em situações específicas de recuperação e manutenção offline do banco de dados do Active Directory.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 09/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="09. 1.1.5 Floresta, Domínio e Unidades Organizacionais">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.5</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>FLORESTA (FRONTEIRA DE SEGURANÇA) • DOMÍNIO RAIZ • OUs • MICROSOFT ([S.D.]B, [S.D.]C, [S.D.]D, [S.D.]S)</span>
+        </div>
+        <h2 class="slide-title stagger">Floresta, Domínio e Unidades Organizacionais</h2>
+        <p class="slide-subtitle stagger">Como a estrutura lógica hierárquica separa fronteiras de segurança e organiza contêineres administrativos.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>HIERARQUIA LÓGICA DO AD</span><span>MICROSOFT, [S.D.]S</span></div>
+            <p class="lead-p">
+              A estrutura lógica do Active Directory é hierárquica: a <strong>floresta</strong> contém <strong>domínios</strong> e os domínios contêm <strong>Unidades Organizacionais (OUs)</strong>.
+            </p>
+            <p class="lead-p">
+              A <strong>floresta</strong> é o nível mais alto e funciona como <strong>fronteira de segurança</strong> — os administradores da floresta têm controle total sobre as informações armazenadas nela.
+            </p>
+            <p class="lead-p">
+              O <strong>domínio raiz</strong> é o primeiro domínio criado em uma floresta (ex.: <code class="inline-code">empresa.local</code>), e domínios de uma mesma árvore compartilham um espaço de nomes DNS contíguo.
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              As <strong>OUs</strong> são contêineres usados para agrupar objetos com necessidades administrativas semelhantes, como aplicação de <strong>Política de Grupo</strong> ou <strong>delegação de autoridade</strong>.
+            </p>
+          </div>
+
+          <div class="svg-frame stagger">
+            <div class="box-label"><span>ESQUEMA ANIMADO — HIERARQUIA EMPRESA.LOCAL</span><span>6 SETORES</span></div>
+            <svg viewBox="0 0 540 290" role="img" aria-label="Hierarquia lógica de floresta, domínio empresa.local e OUs departamentais">
+              <rect x="130" y="14" width="280" height="46" fill="#155E75" stroke="#0E7490" stroke-width="1.5" class="pulse-node" />
+              <text x="270" y="34" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">FLORESTA &amp; DOMÍNIO RAIZ</text>
+              <text x="270" y="51" fill="#A5F3FC" font-family="monospace" font-size="11" text-anchor="middle">empresa.local (NetBIOS: EMPRESA)</text>
+
+              <line x1="270" y1="60" x2="270" y2="86" stroke="#0891B2" stroke-width="2" class="draw-line" />
+
+              <rect x="165" y="86" width="210" height="36" fill="#E0F4F8" stroke="#0E7490" stroke-width="1.5" />
+              <text x="270" y="108" fill="#082F49" font-family="monospace" font-size="11.5" font-weight="700" text-anchor="middle">OU Departamentos</text>
+
+              <line x1="55" y1="146" x2="485" y2="146" stroke="#0891B2" stroke-width="1.5" class="draw-line" />
+              <line x1="270" y1="122" x2="270" y2="146" stroke="#0891B2" stroke-width="1.5" class="draw-line" />
+
+              <g font-family="monospace" font-size="9.5" font-weight="700" text-anchor="middle" fill="#082F49">
+                <line x1="55" y1="146" x2="55" y2="170" stroke="#0891B2" stroke-width="1.5" />
+                <rect x="12" y="170" width="86" height="48" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.2" />
+                <text x="55" y="191">OU</text>
+                <text x="55" y="205">DIRETORIA</text>
+
+                <line x1="141" y1="146" x2="141" y2="170" stroke="#0891B2" stroke-width="1.5" />
+                <rect x="104" y="170" width="74" height="48" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.2" />
+                <text x="141" y="191">OU</text>
+                <text x="141" y="205">RH</text>
+
+                <line x1="227" y1="146" x2="227" y2="170" stroke="#0891B2" stroke-width="1.5" />
+                <rect x="184" y="170" width="86" height="48" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.2" />
+                <text x="227" y="191">OU</text>
+                <text x="227" y="205">FINANCEIRO</text>
+
+                <line x1="313" y1="146" x2="313" y2="170" stroke="#0891B2" stroke-width="1.5" />
+                <rect x="276" y="170" width="74" height="48" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.2" />
+                <text x="313" y="191">OU</text>
+                <text x="313" y="205">SUPORTE</text>
+
+                <line x1="399" y1="146" x2="399" y2="170" stroke="#0891B2" stroke-width="1.5" />
+                <rect x="356" y="170" width="86" height="48" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.2" />
+                <text x="399" y="191">OU</text>
+                <text x="399" y="205">DESENV.</text>
+
+                <line x1="485" y1="146" x2="485" y2="170" stroke="#0891B2" stroke-width="1.5" />
+                <rect x="446" y="170" width="78" height="48" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.2" />
+                <text x="485" y="191">OU</text>
+                <text x="485" y="205">TREINAM.</text>
+              </g>
+
+              <rect x="12" y="236" width="516" height="36" fill="#0E7490" />
+              <text x="270" y="258" fill="#FFFFFF" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">6 DEPARTAMENTOS • 6 GRUPOS DE SEGURANÇA • 11 USUÁRIOS</text>
+            </svg>
+            <p class="box-caption">OU Departamentos agrupando as 6 OUs setoriais dentro de empresa.local.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="10. 1.1.6 Usuários e Grupos no Active Directory">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.6</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>SEGURANÇA VS. DISTRIBUIÇÃO • ESCOPOS (UNIVERSAL, GLOBAL, LOCAL DE DOMÍNIO) • MICROSOFT ([S.D.]F, [S.D.]J, [S.D.]R)</span>
+        </div>
+        <h2 class="slide-title stagger">Usuários e Grupos: Tipos e Escopos</h2>
+        <p class="slide-subtitle stagger">Por que usamos grupos de segurança, como funcionam os escopos e como aplicamos os 11 usuários em 6 grupos.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>SEGURANÇA VS. DISTRIBUIÇÃO</span><span>MICROSOFT, [S.D.]F, [S.D.]R</span></div>
+            <p class="lead-p">
+              Usuários, grupos e computadores são <strong>objetos do AD DS</strong>. Os grupos podem ser de <strong>segurança</strong> ou de <strong>distribuição</strong>: os de distribuição não são habilitados para segurança e, por isso, <strong>não podem ser incluídos em listas de controle de acesso</strong> (são usados por aplicativos, como listas de e-mail).
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Já os <strong>grupos de segurança</strong> servem para atribuir permissões a recursos de rede, como pastas e compartilhamentos.
+            </p>
+          </div>
+
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>ESCOPOS &amp; APLICAÇÃO NO PROJETO</span><span>MICROSOFT, [S.D.]J</span></div>
+            <p class="lead-p">
+              Todo grupo possui um escopo: <strong>Universal</strong>, <strong>Global</strong> ou <strong>Local de domínio</strong>. Grupos locais de domínio ajudam a gerenciar o acesso a recursos em um único domínio, e a prática descrita pela Microsoft é colocar contas em um <strong>grupo global</strong> e adicioná-lo ao <strong>grupo local de domínio</strong>.
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Na atividade, os <strong>11 usuários</strong> são reunidos em <strong>6 grupos de segurança</strong> (Escopo: <strong>Global</strong>) por departamento (<code class="inline-code">DIRETORIA</code>, <code class="inline-code">RH</code>, <code class="inline-code">FINANCEIRO</code>, <code class="inline-code">SUPORTE</code>, <code class="inline-code">DESENVOLVIMENTO</code> e <code class="inline-code">TREINAMENTO</code>). Como há um único domínio e cada pasta pertence a um só departamento, as permissões são concedidas diretamente a esses grupos.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="11. 1.1.7 Permissões NTFS, Compartilhamento e Tabela 1">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.7</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>COMPARTILHAMENTO VS. NTFS • TABELA 1 (PERMISSÕES BÁSICAS) • MICROSOFT ([S.D.]P, [S.D.]Q)</span>
+        </div>
+        <h2 class="slide-title stagger">Permissões NTFS, Compartilhamento e Tabela 1</h2>
+        <p class="slide-subtitle stagger">Como separar o compartilhamento da camada NTFS e o que cada permissão básica do NTFS permite.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>DUAS CAMADAS INDEPENDENTES</span><span>MICROSOFT, [S.D.]P</span></div>
+            <p class="lead-p">
+              O acesso a uma pasta em um servidor de arquivos pode ser determinado por dois conjuntos de permissões: as de <strong>compartilhamento</strong> e as do sistema de arquivos <strong>NTFS</strong>.
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Esses conjuntos são <strong>independentes</strong>, e as <strong>permissões NTFS valem tanto para o acesso local quanto para o remoto</strong>. Por isso, é possível definir o compartilhamento como <strong>Controle Total para Todos</strong> e gerenciar o acesso apenas pelo <strong>NTFS</strong>. No modelo da atividade, cada departamento deve visualizar, criar e alterar arquivos apenas em sua própria pasta (<code class="inline-code">Modificar</code>), e a pasta <code class="inline-code">PUBLICO</code> deve permitir leitura e gravação (<code class="inline-code">Modificar</code>) a todos os grupos.
+            </p>
+          </div>
+
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>TABELA 1 — PERMISSÕES BÁSICAS DO NTFS</span><span>ADAPTADO DE MICROSOFT ([S.D.]Q)</span></div>
+            <div class="table-wrap" style="margin: 6px 0 0;">
+              <table class="swiss-table">
+                <thead>
+                  <tr>
+                    <th>Permissão</th>
+                    <th>O que permite</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Controle total</strong></td>
+                    <td>Controle completo do arquivo ou da pasta, inclusive das permissões.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Modificar</strong></td>
+                    <td>Ler, criar, alterar e excluir arquivos e pastas.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ler e executar</strong></td>
+                    <td>Ver o conteúdo e executar arquivos.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ler</strong></td>
+                    <td>Ver o conteúdo, os atributos e as permissões.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gravar</strong></td>
+                    <td>Alterar o conteúdo de pastas e arquivos.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="12. 1.1.8 Estação Cliente, 1.1.9 GPOs e Simulador de Cascata">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.8–1.1.9</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>KERBEROS • DNS • GPOs (ESCOPO &amp; ORDEM) • MICROSOFT ([S.D.]C, [S.D.]E, [S.D.]F, [S.D.]H, [S.D.]I, [S.D.]N, [S.D.]O)</span>
+        </div>
+        <h2 class="slide-title stagger">Estação Cliente, Kerberos e Políticas de Grupo (GPO)</h2>
+        <p class="slide-subtitle stagger">Autenticação no domínio, resolução DNS, escopo de vinculação e ordem de processamento de GPOs.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>1.1.8 // ESTAÇÃO CLIENTE &amp; KERBEROS</span><span>MICROSOFT, [S.D.]C, [S.D.]F, [S.D.]N</span></div>
+            <p class="lead-p">
+              Ao ingressar no domínio, a estação cliente passa a ser um <strong>objeto do diretório</strong> e a se autenticar no controlador de domínio por meio do <strong>Kerberos</strong>, que depende de relógios sincronizados.
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Como o <strong>DNS</strong> permite localizar os controladores de domínio, a estação cliente deve usar o servidor como DNS. No teste funcional, um usuário de cada departamento faz logon com suas credenciais de domínio e testa o acesso à sua pasta e à de outro setor.
+            </p>
+          </div>
+
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>1.1.9 // POLÍTICAS DE GRUPO (GPO)</span><span>MICROSOFT, [S.D.]E, [S.D.]H, [S.D.]I, [S.D.]O</span></div>
+            <p class="lead-p">
+              As GPOs gerenciam centralizadamente configurações de usuários e computadores em <strong>sites, domínios e OUs</strong>. Em uma nova GPO, toda configuração começa como <strong>“Não configurada”</strong>.
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              São processadas na ordem: <strong>Política local &rarr; Site &rarr; Domínio &rarr; OUs</strong> (em OUs aninhadas, a <strong>OU pai</strong> é aplicada antes da <strong>OU filha</strong>), na <strong>inicialização do computador</strong> e no <strong>logon do usuário</strong>. Ex.: <em>“Proibir acesso ao Painel de Controle e Configurações do PC”</em> em <code class="inline-code">Configuração do Usuário &gt; Políticas &gt; Modelos Administrativos &gt; Painel de Controle</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE GPO CASCADE SIMULATOR -->
+        <div class="swiss-box tinted stagger" style="margin-top: 14px;">
+          <div class="box-label">
+            <span>SIMULADOR INTERATIVO — ORDEM DE PROCESSAMENTO DE GPO</span>
+            <span>CLIQUE NAS CAMADAS</span>
+          </div>
+          <div class="grid-2" style="align-items: start; margin-top: 8px;">
+            <div>
+              <button type="button" class="gpo-step-btn active" data-gpo="0">1. Política Local (Local GPO)</button>
+              <button type="button" class="gpo-step-btn" data-gpo="1">2. Site do Active Directory</button>
+              <button type="button" class="gpo-step-btn" data-gpo="2">3. Domínio (empresa.local)</button>
+              <button type="button" class="gpo-step-btn" data-gpo="3">4. OU Pai (Departamentos)</button>
+              <button type="button" class="gpo-step-btn" data-gpo="4">5. OU Filha (DIRETORIA, RH, FIN, SUP, DEV, TREIN)</button>
+            </div>
+            <div class="swiss-box" id="gpoDetailBox" style="margin: 0;">
+              <div class="box-label"><span>DETALHE DA CAMADA</span><span>MICROSOFT, [S.D.]I</span></div>
+              <div class="box-title" id="gpoDetailTitle">1. Política Local (Local GPO)</div>
+              <p class="lead-p" id="gpoDetailText" style="margin-bottom: 0;">
+                Primeira camada avaliada na máquina. Em um ambiente com domínio, políticas vinculadas a site, domínio e OUs são aplicadas na sequência e prevalecem sobre configurações locais conflitantes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13/24 -->
+    <section class="slide" data-section="1.1 FUNDAMENTAÇÃO TEÓRICA" data-title="13. 1.1.10 Correlação entre a Teoria e a Atividade Prática (Tabela 2)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.1.10</span> FUNDAMENTAÇÃO TEÓRICA</span>
+          <span>TABELA 2 — CONCEITO, ETAPA DA ATIVIDADE E EVIDÊNCIA NO RELATÓRIO</span>
+        </div>
+        <h2 class="slide-title stagger">Correlação Teoria x Prática (Tabela 2)</h2>
+        <p class="slide-subtitle stagger">Como cada fundamento teórico se materializa em uma etapa do laboratório e em evidências documentadas.</p>
+
+        <div class="table-wrap stagger">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th style="width: 22%;">Conceito</th>
+                <th style="width: 40%;">Etapa da atividade</th>
+                <th style="width: 38%;">Evidência no relatório</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pós-instalação</strong></td>
+                <td>Renomear o host, definir IP estático e fuso horário e desativar o IE ESC</td>
+                <td>Capturas das propriedades do sistema, da rede e do Gerenciador do Servidor</td>
+              </tr>
+              <tr>
+                <td><strong>AD DS e DNS</strong></td>
+                <td>Promover o servidor a controlador de domínio em uma nova floresta</td>
+                <td>Capturas do assistente de configuração e do domínio criado</td>
+              </tr>
+              <tr>
+                <td><strong>Unidades Organizacionais</strong></td>
+                <td>Criar uma OU para cada departamento</td>
+                <td>Captura da estrutura de OUs</td>
+              </tr>
+              <tr>
+                <td><strong>Usuários e grupos</strong></td>
+                <td>Criar 11 usuários e 6 grupos e atribuir os membros</td>
+                <td>Aba Membros de cada grupo</td>
+              </tr>
+              <tr>
+                <td><strong>NTFS</strong></td>
+                <td>Criar as pastas no disco X: de 5 GB e aplicar as permissões</td>
+                <td>Aba Segurança de cada pasta</td>
+              </tr>
+              <tr>
+                <td><strong>Estação cliente</strong></td>
+                <td>Ingressar uma máquina Windows no domínio e testar o acesso</td>
+                <td>Capturas do ingresso e do logon com usuário do domínio</td>
+              </tr>
+              <tr>
+                <td><strong>GPO</strong></td>
+                <td>Aplicar uma GPO básica, como o bloqueio do Painel de Controle</td>
+                <td>Captura da GPO e do efeito no cliente</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="box-caption stagger">Fonte: Elaborado pelos autores (2026), com base em Microsoft ([s.d.]b; [s.d.]h; [s.d.]p).</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 14/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="14. 1.2.1 Parâmetros do Ambiente (Tabela 3 & Figura 1)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.2.1A</span> MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO</span>
+          <span>TABELA 3 • FIGURA 1 (WS2022-DC01 • 4096 MB • 4 CPUs • 50,00 GB VDI • INTNET)</span>
+        </div>
+        <h2 class="slide-title stagger">Parâmetros do Ambiente (Tabela 3 e Figura 1)</h2>
+        <p class="slide-subtitle stagger">Especificação completa da VM WS2022-DC01, do domínio empresa.local e do plano de endereçamento IP/DNS.</p>
+
+        <div class="table-wrap stagger">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th style="width: 28%;">Item</th>
+                <th style="width: 72%;">Configuração adotada</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Máquina virtual</strong></td>
+                <td>WS2022-DC01</td>
+              </tr>
+              <tr>
+                <td><strong>Tipo de sistema</strong></td>
+                <td>Windows Server 2022 (64 bits)</td>
+              </tr>
+              <tr>
+                <td><strong>Memória e processadores</strong></td>
+                <td>4096 MB (4 GB) e 4 processadores</td>
+              </tr>
+              <tr>
+                <td><strong>Disco do sistema</strong></td>
+                <td><code class="inline-code">server.vdi</code>, 50 GB</td>
+              </tr>
+              <tr>
+                <td><strong>Rede</strong></td>
+                <td>Adaptador 1 em rede interna (<code class="inline-code">intnet</code>), faixa <code class="inline-code">192.168.10.0/24</code></td>
+              </tr>
+              <tr>
+                <td><strong>Nome do host</strong></td>
+                <td><code class="inline-code">SRV-AD01</code></td>
+              </tr>
+              <tr>
+                <td><strong>Domínio e NetBIOS</strong></td>
+                <td><code class="inline-code">empresa.local</code> e <code class="inline-code">EMPRESA</code></td>
+              </tr>
+              <tr>
+                <td><strong>Endereçamento IP e DNS</strong></td>
+                <td>IP <code class="inline-code">192.168.10.10</code>, máscara <code class="inline-code">255.255.255.0</code>, gateway <code class="inline-code">192.168.10.1</code> e DNS <code class="inline-code">192.168.10.10</code> / <code class="inline-code">127.0.0.1</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="swiss-box tinted stagger" style="margin-top: 14px;">
+          <div class="box-label"><span>FIGURA 1 — TELA DO ORACLE VIRTUALBOX</span><span>EVIDÊNCIA INICIAL DA VM</span></div>
+          <p class="lead-p" style="margin-bottom: 0;">
+            A Figura 1 registra o painel do <strong>Oracle VirtualBox</strong> com a VM <strong>WS2022-DC01</strong> configurada como <em>Windows 2022 (64-bit)</em>, <em>Base memory: 4096 MB</em>, <em>Processors: 4</em>, <em>Network: Internal Network, intnet</em> e armazenamento em <em>server.vdi (Normal, 50,00 GB)</em>, isolada da rede física do laboratório.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="15. Etapa 1 e Etapa 2: VirtualBox, ISO e Instalação do Windows Server 2022">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">ETAPAS 1–2</span> GUIA DE LABORATÓRIO (GUIA_2.TXT / GUIA_3.TXT)</span>
+          <span>WS2022-DC01 (4096 MB • 50 GB VDI • INTNET) • CLIENTE-WIN10/11 • INSTALAÇÃO SO</span>
+        </div>
+        <h2 class="slide-title stagger">Etapas 1 e 2: VMs no VirtualBox e Instalação do SO</h2>
+        <p class="slide-subtitle stagger">Criação das VMs na rede interna intnet, instalação do Windows Server 2022 e verificações de bancada.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>ETAPA 1 — VMs NO VIRTUALBOX (1.1 &amp; 1.2)</span><span>REDE INTERNA INTNET</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div>Abra o <strong>Oracle VirtualBox</strong>, clique em <em>Novo</em> (ou <em>Nova</em>) e crie <code class="inline-code">WS2022-DC01</code> (<em>Microsoft Windows</em> &gt; <em>Windows 2022 (64-bit)</em>), com <strong>4096 MB (4 GB)</strong> ou mais de RAM e disco virtual VDI de pelo menos <strong>50 GB</strong> (dinamicamente alocado).</div></li>
+              <li class="step-item"><div>Em <em>Configurações &gt; Armazenamento</em>, clique no ícone de disco ao lado de <em>Controladora: IDE</em> e anexe a ISO do Windows Server 2022; em <em>Rede &gt; Adaptador 1</em>, marque <em>Habilitar Placa de Rede</em>, escolha <strong>Rede Interna</strong> e dê o nome <code class="inline-code">intnet</code>.</div></li>
+              <li class="step-item"><div>Crie a VM <code class="inline-code">Cliente-Win10</code> (ou <code class="inline-code">Cliente-Win11</code>) com ISO do Windows 10/11, 2048 MB ou 4096 MB de RAM, disco de 40 GB a 50 GB e <strong>EXATAMENTE o mesmo modo e nome da rede (<code class="inline-code">Rede Interna</code> &gt; <code class="inline-code">intnet</code>)</strong>.</div></li>
+            </ol>
+            <p class="box-caption">
+              [Verificacao]: WS2022-DC01 aparece desligada, com ISO anexada e rede configurada; as duas VMs estão criadas na mesma rede virtual.
+            </p>
+          </div>
+
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>ETAPA 2 — INSTALAÇÃO DO WINDOWS SERVER 2022</span><span>EXPERIÊNCIA GRÁFICA</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div>Inicie a VM <code class="inline-code">WS2022-DC01</code> clicando em <em>Iniciar</em>; na instalação, defina <strong>Português (Brasil)</strong> e teclado <strong>ABNT2</strong>, clique em <em>Avançar</em> e <em>Instalar agora</em> (se pedir chave, clique em <em>Não tenho a chave do produto</em>).</div></li>
+              <li class="step-item"><div>Escolha <strong>Windows Server 2022 Standard Evaluation (Experiência com Ambiente Gráfico)</strong>, aceite os termos, selecione <em>Personalizada: instalar apenas o Windows (avançado)</em>, escolha o espaço não alocado e clique em <em>Avançar</em>.</div></li>
+              <li class="step-item"><div>Aguarde concluir e reiniciar, defina a senha do usuário <strong>Administrador</strong> (ex.: <code class="inline-code">Senha@123</code>) e, no menu do VirtualBox, use <em>Entrada &gt; Inserir Ctrl+Alt+Del</em> para entrar como <strong>Administrador</strong>.</div></li>
+            </ol>
+            <div class="fala-alunos" style="margin: 10px 0 0;">
+              <span class="fala-alunos-tag">Por Que Escolhemos Experiência com Ambiente Gráfico?</span>
+              <p>
+                Porque mantém disponíveis o <strong>Gerenciador do Servidor</strong>, o <strong>ADUC</strong>, o <strong>GPMC</strong> e o <strong>Gerenciamento de Disco</strong>, facilitando a execução e a captura das evidências em tela inteira com data e hora.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="16. Esquema 1 — Topologia e Endereçamento">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.2.1B</span> ESQUEMA 1</span>
+          <span>TOPOLOGIA DO LABORATÓRIO • PLANO DE ENDEREÇAMENTO • 192.168.10.0/24</span>
+        </div>
+        <h2 class="slide-title stagger">Esquema 1 — Topologia e Plano de Endereçamento</h2>
+        <p class="slide-subtitle stagger">Como se comunicam o servidor SRV-AD01 e a estação cliente na rede interna intnet.</p>
+
+        <div class="grid-2" style="align-items: center;">
+          <div class="svg-frame stagger">
+            <div class="box-label"><span>ESQUEMA 1 — TOPOLOGIA &amp; PLANO IP/DNS</span><span>ELABORADO PELOS AUTORES (2026)</span></div>
+            <svg viewBox="0 0 540 325" role="img" aria-label="Esquema 1 Topologia do laboratório e plano de endereçamento">
+              <rect x="18" y="24" width="218" height="232" fill="#155E75" stroke="#0E7490" stroke-width="1.5" class="pulse-node" />
+              <text x="127" y="50" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">SERVIDOR SRV-AD01</text>
+              <text x="127" y="68" fill="#A5F3FC" font-family="monospace" font-size="10.5" text-anchor="middle">(VM WS2022-DC01)</text>
+              <line x1="34" y1="82" x2="220" y2="82" stroke="#67E8F9" stroke-width="1" />
+              <text x="127" y="104" fill="#FFFFFF" font-family="monospace" font-size="10.5" text-anchor="middle">IP: 192.168.10.10</text>
+              <text x="127" y="122" fill="#FFFFFF" font-family="monospace" font-size="10.5" text-anchor="middle">Máscara: 255.255.255.0</text>
+              <text x="127" y="140" fill="#FFFFFF" font-family="monospace" font-size="10.5" text-anchor="middle">Gateway: 192.168.10.1</text>
+              <text x="127" y="158" fill="#A5F3FC" font-family="monospace" font-size="10.5" text-anchor="middle">DNS: 192.168.10.10</text>
+              <line x1="34" y1="174" x2="220" y2="174" stroke="#67E8F9" stroke-width="1" />
+              <text x="127" y="196" fill="#F0FAFC" font-family="monospace" font-size="10.5" text-anchor="middle">Funções: AD DS e DNS</text>
+              <text x="127" y="216" fill="#A5F3FC" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">Domínio: empresa.local</text>
+
+              <line x1="236" y1="140" x2="304" y2="140" stroke="#0891B2" stroke-width="2.5" class="draw-line" />
+              <circle r="4.5" fill="#06B6D4">
+                <animateMotion path="M 236,140 L 304,140" dur="1.8s" repeatCount="indefinite" />
+              </circle>
+              <rect x="241" y="110" width="58" height="22" fill="#E0F4F8" stroke="#0E7490" />
+              <text x="270" y="125" fill="#082F49" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">intnet</text>
+
+              <rect x="304" y="24" width="218" height="232" fill="#F0FAFC" stroke="#0E7490" stroke-width="1.5" />
+              <text x="413" y="50" fill="#082F49" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">ESTAÇÃO CLIENTE</text>
+              <text x="413" y="68" fill="#3A6B7C" font-family="monospace" font-size="10.5" text-anchor="middle">Cliente-Win10 / Win11</text>
+              <line x1="320" y1="82" x2="506" y2="82" stroke="#67E8F9" stroke-width="1" />
+              <text x="413" y="104" fill="#082F49" font-family="monospace" font-size="10.5" text-anchor="middle">IP: 192.168.10.50</text>
+              <text x="413" y="122" fill="#082F49" font-family="monospace" font-size="10.5" text-anchor="middle">Máscara: 255.255.255.0</text>
+              <text x="413" y="140" fill="#082F49" font-family="monospace" font-size="10.5" text-anchor="middle">Gateway: 192.168.10.1</text>
+              <text x="413" y="158" fill="#0E7490" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">DNS: 192.168.10.10</text>
+              <line x1="320" y1="174" x2="506" y2="174" stroke="#67E8F9" stroke-width="1" />
+              <text x="413" y="201" fill="#082F49" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">Ingressa em</text>
+              <text x="413" y="219" fill="#0891B2" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">empresa.local</text>
+
+              <rect x="18" y="274" width="504" height="36" fill="#E0F4F8" stroke="#0E7490" stroke-width="1.2" />
+              <text x="270" y="296" fill="#082F49" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">REDE INTERNA (intnet) • 192.168.10.0/24 • ISOLADA DA REDE FÍSICA</text>
+            </svg>
+          </div>
+
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>LEITURA TÉCNICA DO ESQUEMA 1</span><span>ENDEREÇAMENTO</span></div>
+            <p class="lead-p">
+              O servidor <code class="inline-code">SRV-AD01</code> ocupa o endereço <code class="inline-code">192.168.10.10</code> na sub-rede <code class="inline-code">192.168.10.0/24</code> e aponta o DNS preferencial para <code class="inline-code">192.168.10.10</code> (também testado com <code class="inline-code">127.0.0.1</code> no laboratório).
+            </p>
+            <p class="lead-p" style="margin-bottom: 0;">
+              Já a estação cliente recebe o IP <code class="inline-code">192.168.10.50</code> na mesma rede interna <code class="inline-code">intnet</code> e configura o DNS preferencial apontando para <code class="inline-code">192.168.10.10</code>, permitindo localizar o controlador de domínio <code class="inline-code">empresa.local</code> durante o ingresso e o logon.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 17/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="17. Etapa 2 e 1.2.2: As 4 Configurações Pós-Instalação (Figs. 2–3)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">ET. 2 / 1.2.2</span> AS 4 CONFIGURAÇÕES PÓS-INSTALAÇÃO</span>
+          <span>BRASÍLIA • SRV-AD01 (WORKGROUP) • 192.168.10.10 • IE ESC OFF • FIGS. 2–3</span>
+        </div>
+        <h2 class="slide-title stagger">Pós-Instalação: 4 Ajustes e Verificações</h2>
+        <p class="slide-subtitle stagger">Ordem prática do guia, critérios de verificação [Verificacao] e evidências das Figuras 2 e 3.</p>
+
+        <div class="grid-2">
+          <ol class="step-list stagger">
+            <li class="step-item">
+              <div>
+                <strong>1) Fuso horário:</strong> Abra <em>Configurações &gt; Hora e Idioma &gt; Data e hora</em> e selecione <code class="inline-code">(UTC-03:00) Brasília</code>. <em>[Verificacao]:</em> relógio no canto inferior mostra o horário de Brasília.
+              </div>
+            </li>
+            <li class="step-item">
+              <div>
+                <strong>2) Renomear o host:</strong> Pressione <code class="inline-code">Win + R</code>, digite <code class="inline-code">sysdm.cpl</code>, em <em>Nome do Computador &gt; Alterar...</em> informe <code class="inline-code">SRV-AD01</code> (mantendo <code class="inline-code">WORKGROUP</code>), confirme e reinicie. <em>[Verificacao]:</em> em <em>Propriedades do Sistema</em>, o nome completo é <code class="inline-code">SRV-AD01</code>.
+              </div>
+            </li>
+            <li class="step-item">
+              <div>
+                <strong>3) Configurar IP estático:</strong> Pressione <code class="inline-code">Win + R</code>, digite <code class="inline-code">ncpa.cpl</code>, abra propriedades de <em>IPv4</em> em <em>Ethernet</em> e defina IP <code class="inline-code">192.168.10.10</code>, máscara <code class="inline-code">255.255.255.0</code>, gateway <code class="inline-code">192.168.10.1</code> e DNS preferencial <code class="inline-code">192.168.10.10</code> (no relatório inicial também <code class="inline-code">127.0.0.1</code>). <em>[Verificacao]:</em> <code class="inline-code">ipconfig /all</code> no <code class="inline-code">cmd</code>.
+              </div>
+            </li>
+            <li class="step-item">
+              <div>
+                <strong>4) Desativar o IE Enhanced Security:</strong> No <em>Gerenciador do Servidor &gt; Servidor Local</em>, clique em <em>Configuração de Segurança Avançada do IE</em>, marque <strong>Desativado</strong> para <em>Administradores</em> (e <em>Usuários</em>, se quiser) e aperte <code class="inline-code">F5</code> para ver <strong>Desativado</strong>.
+              </div>
+            </li>
+          </ol>
+
+          <div class="stagger" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="swiss-box">
+              <div class="box-label"><span>FIGURA 2 — IPCONFIG /ALL</span><span>12:10 • 25/11/2026</span></div>
+              <p class="lead-p" style="font-size: 13.5px; margin-bottom: 6px;">
+                Comprova <strong>Host Name: SRV-AD01</strong> e sufixo DNS primário <code class="inline-code">empresa.local</code>. O adaptador mostra <code class="inline-code">DHCP Enabled: No</code>, IP estático <code class="inline-code">192.168.10.10</code>, máscara <code class="inline-code">255.255.255.0</code> e gateway <code class="inline-code">192.168.10.1</code>. Hora na barra de tarefas: <strong>12:10 de 25/11/2026</strong>.
+              </p>
+              <div class="cmd-block" style="margin: 0;">
+                <span class="cmd-text">ipconfig /all</span>
+                <button type="button" class="copy-btn" data-copy="ipconfig /all">Copiar</button>
+              </div>
+            </div>
+
+            <div class="swiss-box tinted">
+              <div class="box-label"><span>FIGURA 3 — GERENCIADOR DO SERVIDOR</span><span>SERVIDOR LOCAL</span></div>
+              <p class="lead-p" style="font-size: 13.5px; margin-bottom: 0;">
+                Registra em <em>Local Server</em>: <strong>IE Enhanced Security Configuration: Off</strong> (Desativado) e <strong>Time zone: (UTC-03:00) Brasilia</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 18/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="18. Etapa 3, 1.2.3 e 1.2.4: AD DS e Promoção a DC (Fig. 4 & Esq. 2)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">ET. 3 / 1.2.3–1.2.4</span> AD DS &amp; PROMOÇÃO A DC</span>
+          <span>FIGURA 4 (11:58 • 25/11/2026) • ESQUEMA 2 • EMPRESA.LOCAL • EMPRESA\ADMINISTRADOR</span>
+        </div>
+        <h2 class="slide-title stagger">Etapa 3: Instalar e Promover o AD DS</h2>
+        <p class="slide-subtitle stagger">Instalação da função AD DS, promoção à nova floresta empresa.local, verificações e logon de domínio.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>PASSOS 3.1 A 3.3 — FUNÇÃO &amp; PROMOÇÃO</span><span>FIGURA 4 • 11:58 • 25/11/2026</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div><strong>Passo 3.1:</strong> No <em>Gerenciador do Servidor</em>, abra <em>Adicionar funções e recursos</em>, marque <strong>Serviços de Domínio Active Directory (AD DS)</strong>, clique em <em>Adicionar Recursos</em>, avance e clique em <em>Instalar</em> (Fig. 4 às <strong>11:58 de 25/11/2026</strong>). <em>[Verificacao]:</em> instalação concluída com sucesso.</div></li>
+              <li class="step-item"><div><strong>Passo 3.2:</strong> Clique em <em>Promover este servidor a um controlador de domínio</em>, marque <strong>Adicionar uma nova floresta</strong>, informe o domínio raiz <code class="inline-code">empresa.local</code>, defina a <strong>Senha do DSRM</strong> e avance (NetBIOS: <code class="inline-code">EMPRESA</code>, DNS e Global Catalog). <em>[Verificacao]:</em> pré-requisitos concluídos sem erros bloqueadores.</div></li>
+              <li class="step-item"><div><strong>Passo 3.3:</strong> Clique em <em>Instalar</em>, aguarde o reinício automático e entre com a conta do domínio (ex.: <code class="inline-code">EMPRESA\Administrador</code>). <em>[Verificacao]:</em> AD DS e DNS no <em>Gerenciador do Servidor</em> sem alertas críticos.</div></li>
+            </ol>
+          </div>
+
+          <div class="swiss-box inverted stagger">
+            <div class="box-label"><span>ESQUEMA 2 — FLUXO DA PROMOÇÃO (7 ETAPAS)</span><span>FLORESTA EMPRESA.LOCAL</span></div>
+            <p style="font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: #FFFFFF;">
+              1. Instalar AD DS &rarr;<br />
+              2. Promover a controlador de domínio &rarr;<br />
+              3. Add a new forest: <code style="color: var(--border-light);">empresa.local</code> &rarr;<br />
+              4. Domain Controller Options (DNS server + Global Catalog + DSRM) &rarr;<br />
+              5. NetBIOS <code style="color: var(--border-light);">EMPRESA</code>, Paths e Review Options &rarr;<br />
+              6. Prerequisites Check &rarr;<br />
+              7. Install e reinício automático &rArr; <strong style="color: var(--border-light);">Controlador de domínio de empresa.local</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="19. Etapa 4, 1.2.5 e 1.2.6: OUs, 11 Usuários e 6 Grupos (Tab. 4–5, Figs. 5–9, Esq. 3–4)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">ET. 4 / 1.2.5–1.2.6</span> OUs, 11 USUÁRIOS &amp; 6 GRUPOS</span>
+          <span>ESCOPO GLOBAL • TIPO SEGURANÇA • SENHA EX. USER@123 • FIGS. 5–9 • ESQ. 3–4</span>
+        </div>
+        <h2 class="slide-title stagger">Etapa 4: OUs, 11 Usuários e 6 Grupos</h2>
+        <p class="slide-subtitle stagger">Criação da OU Departamentos e 6 OUs, 11 usuários, 6 grupos de segurança e conferência da aba Membros.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>PROCEDIMENTO NO ADUC (ETAPA 4)</span><span>USUÁRIOS E COMPUTADORES DO AD</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div>Em <em>Ferramentas &gt; Usuários e Computadores do Active Directory</em>, clique com botão direito em <code class="inline-code">empresa.local &gt; Novo &gt; Unidade Organizacional</code> para criar <strong>Departamentos</strong>, e dentro dela crie <code class="inline-code">DIRETORIA</code>, <code class="inline-code">RH</code>, <code class="inline-code">FINANCEIRO</code>, <code class="inline-code">SUPORTE</code>, <code class="inline-code">DESENVOLVIMENTO</code> e <code class="inline-code">TREINAMENTO</code>.</div></li>
+              <li class="step-item"><div>Na OU do departamento, crie os <strong>11 usuários</strong> (<em>Ricardo, Amelia, Sandra, Ivan, Carla, Fabio, Patricia, Tales, Laura, Mario, Antonio</em>), definindo senha (ex.: <code class="inline-code">User@123</code>), <strong>desmarcando</strong> <em>O usuário deve alterar a senha no próximo logon</em> e <strong>marcando</strong> <em>A senha nunca expira</em>. Conclua.</div></li>
+              <li class="step-item"><div>Crie os <strong>6 grupos</strong> com <strong>Escopo: Global</strong> e <strong>Tipo: Segurança</strong>, adicione os membros na aba <em>Membros</em> e capture a tela da aba <em>Membros</em> de <strong>cada grupo</strong>. <em>[Verificacao]:</em> cada um dos 6 grupos mostra os usuários corretos.</div></li>
+            </ol>
+          </div>
+
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>TABELAS 4 &amp; 5 — GRUPOS, MEMBROS E EVIDÊNCIAS</span><span>25/11/2026</span></div>
+            <div class="table-wrap" style="margin: 6px 0 0;">
+              <table class="swiss-table">
+                <thead>
+                  <tr>
+                    <th>Grupo (Global / Segurança)</th>
+                    <th>Membros</th>
+                    <th>OU (<code class="inline-code">Departamentos/...</code>)</th>
+                    <th>Evidência &amp; Hora</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>DIRETORIA</strong></td>
+                    <td>Ricardo e Amelia</td>
+                    <td>DIRETORIA</td>
+                    <td>Esquema 3 &amp; Esquema 4*</td>
+                  </tr>
+                  <tr>
+                    <td><strong>RH</strong></td>
+                    <td>Sandra e Ivan (Sandra Raviol... / Ivan Isaque P...)</td>
+                    <td>RH</td>
+                    <td>Figura 7 (13:50)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>FINANCEIRO</strong></td>
+                    <td>Carla Thais e Fabio Fabrici</td>
+                    <td>FINANCEIRO</td>
+                    <td>Figura 6 (13:49)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SUPORTE</strong></td>
+                    <td>Patricia e Tales De Lima</td>
+                    <td>SUPORTE</td>
+                    <td>Figura 8 (13:51)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>DESENVOLVIMENTO</strong></td>
+                    <td>Laura Menezes e Mario Luigi</td>
+                    <td>DESENVOLVIMENTO</td>
+                    <td>Figura 5 (13:46)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>TREINAMENTO</strong></td>
+                    <td>Antonio (Antonio Di Ca...)</td>
+                    <td>TREINAMENTO</td>
+                    <td>Figura 9 (13:52)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="box-caption">
+              *Esquema 4 representa esquematicamente a aba Membros de DIRETORIA (Ricardo e Amelia) por não haver captura anexa no relatório. Total: 11 usuários em 6 grupos.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="20. Etapa 5 e 1.2.7: Disco X: (5 GB), Pastas e NTFS (Tab. 6–7, Figs. 10–16)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">ET. 5 / 1.2.7A</span> DISCO X: (5 GB), 7 PASTAS &amp; NTFS</span>
+          <span>DISKMGMT.MSC • HERANÇA DESABILITADA • MODIFICAR • FIGS. 10–16 • TAB. 6–7</span>
+        </div>
+        <h2 class="slide-title stagger">Etapa 5: Volume X: (5 GB), Pastas e NTFS</h2>
+        <p class="slide-subtitle stagger">Adição do disco VDI de 5 GB, formatação NTFS em X:, permissões explícitas por pasta e auditoria das Figs. 10–16.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>PASSOS DA ETAPA 5 — DISCO X: &amp; PERMISSÕES NTFS</span><span>ESQUEMA 5</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div>Desligue <code class="inline-code">WS2022-DC01</code>, vá em <em>Configurações &gt; Armazenamento &gt; Adicionar Novo Disco Rígido &gt; Criar</em>, crie um disco VDI de <strong>5 GB</strong>, ligue a VM e abra <code class="inline-code">diskmgmt.msc</code> para colocar <em>Online</em>, <em>Inicializar Disco</em> e criar <em>Novo Volume Simples</em> na letra <code class="inline-code">X:</code> formatado em <strong>NTFS</strong> (rótulo <em>Dados</em> / <code class="inline-code">novo volume</code>).</div></li>
+              <li class="step-item"><div>Em <code class="inline-code">X:\</code>, crie as 7 pastas: <code class="inline-code">DIRETORIA</code>, <code class="inline-code">RH</code>, <code class="inline-code">FINANCEIRO</code>, <code class="inline-code">SUPORTE</code>, <code class="inline-code">DESENVOLVIMENTO</code>, <code class="inline-code">TREINAMENTO</code> e <code class="inline-code">PUBLICO</code>.</div></li>
+              <li class="step-item"><div>Em cada pasta departamental, vá em <em>Propriedades &gt; Segurança &gt; Avançado</em>, clique em <em>Desabilitar herança</em> &gt; <em>Converter permissões herdadas em permissões explícitas neste objeto</em>, remova permissões amplas indevidas (como <em>Usuários padrão</em> / <em>Users</em>), mantenha <code class="inline-code">SYSTEM</code> e <code class="inline-code">Administradores</code> e conceda <strong>Modificar</strong> ao grupo do setor (e a todos os <strong>6 grupos</strong> em <code class="inline-code">PUBLICO</code>).</div></li>
+              <li class="step-item"><div>No compartilhamento, mantenha permissão de compartilhamento <strong>Controle Total para Todos</strong> e governe o acesso efetivo pelas permissões <strong>NTFS</strong>. <em>[Verificacao]:</em> cada pasta departamental permite modificação apenas ao seu grupo (além de SYSTEM/Administradores) e <code class="inline-code">PUBLICO</code> permite leitura e gravação a todos os grupos.</div></li>
+            </ol>
+          </div>
+
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>TABELAS 6 &amp; 7 — PLANO VS. OBSERVADO</span><span>25/11/2026 • 15:25–15:28</span></div>
+            <div class="table-wrap" style="margin: 6px 0 0;">
+              <table class="swiss-table">
+                <thead>
+                  <tr>
+                    <th>Pasta (<code class="inline-code">X:\</code>)</th>
+                    <th>Plano (Tab. 6)</th>
+                    <th>Observado (Tab. 7 / Figs. 10–16)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>DIRETORIA</strong></td>
+                    <td>DIRETORIA: Modificar</td>
+                    <td>Fig. 10 (15:28): DIRETORIA Modify; Adm/SYSTEM Full control</td>
+                  </tr>
+                  <tr>
+                    <td><strong>RH</strong></td>
+                    <td>RH: Modificar</td>
+                    <td>Fig. 11 (15:27): RH Modify; Adm/SYSTEM Full control</td>
+                  </tr>
+                  <tr>
+                    <td><strong>FINANCEIRO</strong></td>
+                    <td>FINANCEIRO: Modificar</td>
+                    <td>Fig. 12 (15:27): FINANCEIRO Modify; Adm/SYSTEM Full control</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SUPORTE</strong></td>
+                    <td>SUPORTE: Modificar</td>
+                    <td>Fig. 13 (15:27): SUPORTE Modify; Adm/SYSTEM Full control</td>
+                  </tr>
+                  <tr>
+                    <td><strong>DESENVOLVIMENTO</strong></td>
+                    <td>DESENVOLVIMENTO: Modificar</td>
+                    <td>Fig. 14 (15:26): DESENVOLVIMENTO Modify; Adm Full control, SYSTEM Modify</td>
+                  </tr>
+                  <tr>
+                    <td><strong>TREINAMENTO</strong></td>
+                    <td>TREINAMENTO: Modificar</td>
+                    <td>Fig. 15 (15:26): <strong>Read &amp; execute</strong> (Adm/SYSTEM Full control)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>PUBLICO</strong></td>
+                    <td>Todos os 6 grupos: Modificar</td>
+                    <td>Fig. 16 (15:25): DIRETORIA, RH, FINANCEIRO Modify; lista continua abaixo; Users Read &amp; execute / Special; Adm/SYSTEM/CREATOR OWNER Full control</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 21/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="21. Simulador NTFS (Esquema 6), Esquema 7 e Tabela 8">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.2.7B</span> SIMULADOR &amp; AJUSTES NTFS</span>
+          <span>ESQUEMA 6 (MATRIZ) • ESQUEMA 7 • TABELA 8 • TREINAMENTO &amp; PUBLICO</span>
+        </div>
+        <h2 class="slide-title stagger">Simulador NTFS (Esquema 6) e Ajustes (Esquema 7 / Tab. 8)</h2>
+        <p class="slide-subtitle stagger">Teste interativo da matriz de acesso e o que ajustamos/comprovamos em TREINAMENTO e PUBLICO.</p>
+
+        <div class="grid-2">
+          <!-- INTERACTIVE ACCESS MATRIX SIMULATOR -->
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>SIMULADOR INTERATIVO — ESQUEMA 6</span><span>CLIQUE EM GRUPO E PASTA</span></div>
+            <p style="font-size: 13px; color: var(--ink-alt); margin-bottom: 8px;">
+              Escolha um grupo para simular o acesso nas 7 pastas de <code class="inline-code">X:\</code>:
+            </p>
+            <div class="sim-toolbar" id="matrixGroupButtons">
+              <button type="button" class="sim-pill selected" data-group="DIRETORIA">DIRETORIA (Ricardo, Amelia)</button>
+              <button type="button" class="sim-pill" data-group="RH">RH (Sandra, Ivan)</button>
+              <button type="button" class="sim-pill" data-group="FINANCEIRO">FINANCEIRO (Carla, Fabio)</button>
+              <button type="button" class="sim-pill" data-group="SUPORTE">SUPORTE (Patricia, Tales)</button>
+              <button type="button" class="sim-pill" data-group="DESENVOLVIMENTO">DESENVOLVIMENTO (Laura, Mario)</button>
+              <button type="button" class="sim-pill" data-group="TREINAMENTO">TREINAMENTO (Antonio)</button>
+            </div>
+            <div class="matrix-grid" id="matrixFolderGrid"></div>
+            <p class="box-caption" id="matrixFeedback">
+              Teste com sandra (RH): cria e altera arquivos em X:\RH e X:\PUBLICO e é bloqueada em X:\FINANCEIRO.
+            </p>
+          </div>
+
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>ESQUEMA 7 &amp; TABELA 8 — AUDITORIA DE TREINAMENTO E PUBLICO</span><span>CORREÇÃO &amp; COMPROVAÇÃO</span></div>
+            <p class="lead-p" style="font-size: 13.5px;">
+              <strong>1) TREINAMENTO (Fig. 15):</strong> apareceu com <em>Read &amp; execute</em>, mas o departamento precisa visualizar, criar e alterar arquivos (<strong>Modify</strong>). Ajuste em <em>Segurança &gt; Avançado</em> ou via <code class="inline-code">icacls</code>:
+            </p>
+            <div class="cmd-block">
+              <span class="cmd-text">icacls X:\TREINAMENTO /grant "TREINAMENTO":(OI)(CI)M</span>
+              <button type="button" class="copy-btn" data-copy='icacls X:\TREINAMENTO /grant "TREINAMENTO":(OI)(CI)M'>Copiar</button>
+            </div>
+            <p class="lead-p" style="font-size: 13.5px; margin-bottom: 6px;">
+              <strong>2) PUBLICO (Fig. 16):</strong> a lista cortada exibiu <code class="inline-code">DIRETORIA</code>, <code class="inline-code">RH</code> e <code class="inline-code">FINANCEIRO</code> com <em>Modify</em>; comprove <code class="inline-code">SUPORTE</code>, <code class="inline-code">DESENVOLVIMENTO</code> e <code class="inline-code">TREINAMENTO</code> ampliando a janela, usando <em>Acesso efetivo</em> ou rodando:
+            </p>
+            <div class="cmd-block">
+              <span class="cmd-text">icacls X:\PUBLICO</span>
+              <button type="button" class="copy-btn" data-copy="icacls X:\PUBLICO">Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 22/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="22. Etapa 6, 1.2.8 e 1.2.9: Cliente no Domínio, GPO e Teste Real (Esq. 8–9)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">ET. 6 / 1.2.8–1.2.9</span> CLIENTE, GPO &amp; TESTE COM SANDRA</span>
+          <span>192.168.10.50 • DNS 192.168.10.10 • GPO-BLOQUEIO-PAINELCONTROLE • GPUPDATE /FORCE</span>
+        </div>
+        <h2 class="slide-title stagger">Etapa 6: Cliente no Domínio, GPO e Teste</h2>
+        <p class="slide-subtitle stagger">Ingresso da estação cliente em empresa.local, vinculação da GPO e validação prática com a usuária sandra.</p>
+
+        <div class="grid-2">
+          <div class="swiss-box stagger">
+            <div class="box-label"><span>1) INGRESSO DA ESTAÇÃO CLIENTE (ESQUEMA 8)</span><span>NCPA.CPL • SYSDM.CPL</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div>Instale o Windows 10/11 na VM cliente ligada à rede interna <code class="inline-code">intnet</code>.</div></li>
+              <li class="step-item"><div>Em <code class="inline-code">ncpa.cpl &gt; IPv4</code>, configure IP <code class="inline-code">192.168.10.50</code>, máscara <code class="inline-code">255.255.255.0</code> e <strong>DNS preferencial <code class="inline-code">192.168.10.10</code></strong>.</div></li>
+              <li class="step-item"><div>Em <code class="inline-code">sysdm.cpl &gt; Nome do Computador &gt; Alterar...</code>, marque <em>Domínio:</em>, digite <code class="inline-code">empresa.local</code>, informe as credenciais do <em>Administrador</em> do domínio e reinicie. <em>[Verificacao]:</em> na tela de logon aparece o domínio <code class="inline-code">EMPRESA</code> e em <code class="inline-code">sysdm.cpl</code> consta <code class="inline-code">empresa.local</code>.</div></li>
+            </ol>
+          </div>
+
+          <div class="swiss-box tinted stagger">
+            <div class="box-label"><span>2–3) GPO BÁSICA &amp; TESTE PRÁTICO (ESQUEMA 9)</span><span>GPMC • SANDRA</span></div>
+            <ol class="step-list" style="margin-top: 8px;">
+              <li class="step-item"><div>No servidor, abra <em>Ferramentas &gt; Gerenciamento de Política de Grupo</em>, expanda <code class="inline-code">empresa.local</code>, crie em <em>Objetos de Política de Grupo</em> a GPO <code class="inline-code">GPO-Bloqueio-PainelControle</code>, edite em <em>Configuração do Usuário &gt; Políticas &gt; Modelos Administrativos &gt; Painel de Controle &gt; Proibir acesso ao Painel de Controle e Configurações do PC</em> = <strong>Habilitado</strong> e vincule-a à OU <code class="inline-code">Departamentos</code> (ou ao domínio). <em>[Verificacao]:</em> GPO vinculada na árvore.</div></li>
+              <li class="step-item"><div>Na estação cliente, faça logon com um usuário do domínio (ex.: <code class="inline-code">sandra</code>, do grupo <code class="inline-code">RH</code>), execute <code class="inline-code">gpupdate /force</code>, tente abrir o <em>Painel de Controle</em> / <em>Configurações</em> para registrar o bloqueio e teste as pastas: <strong>sandra consegue criar/alterar em <code class="inline-code">RH</code> e <code class="inline-code">PUBLICO</code>, mas é bloqueada em <code class="inline-code">FINANCEIRO</code></strong>.</div></li>
+            </ol>
+            <div class="cmd-block">
+              <span class="cmd-text">gpupdate /force</span>
+              <button type="button" class="copy-btn" data-copy="gpupdate /force">Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 23/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="23. 1.2.10 Verificação por Comandos (Tabela 9)">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">1.2.10</span> VERIFICAÇÃO POR COMANDOS</span>
+          <span>TABELA 9 • POWERSHELL &amp; PROMPT DE COMANDO • AUDITORIA DIRETA</span>
+        </div>
+        <h2 class="slide-title stagger">Verificação por Comandos (Tabela 9)</h2>
+        <p class="slide-subtitle stagger">Comandos rápidos no PowerShell ou prompt para auditar cada requisito implementado na bancada.</p>
+
+        <div class="table-wrap stagger">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th style="width: 21%;">Requisito</th>
+                <th style="width: 31%;">Evidência indireta já comprovada</th>
+                <th style="width: 48%;">Comando de verificação (PowerShell ou prompt)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Nome do host</strong></td>
+                <td>Host Name <code class="inline-code">SRV-AD01</code> na Figura 2</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">hostname</span>
+                    <button type="button" class="copy-btn" data-copy="hostname">Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Promoção a controlador de domínio</strong></td>
+                <td>Domínio <code class="inline-code">empresa.local</code> no console de usuários (Figuras 5 a 9) e funções AD DS e DNS no Gerenciador do Servidor (Figura 5)</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">Get-ADDomainController | Select Name, Domain, Forest</span>
+                    <button type="button" class="copy-btn" data-copy="Get-ADDomainController | Select Name, Domain, Forest">Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Usuários e grupos</strong></td>
+                <td>Aba Members dos grupos (Figuras 5 a 9)</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">Get-ADUser -Filter * -SearchBase "OU=Departamentos,DC=empresa,DC=local" | Select Name</span>
+                    <button type="button" class="copy-btn" data-copy='Get-ADUser -Filter * -SearchBase "OU=Departamentos,DC=empresa,DC=local" | Select Name'>Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Grupo DIRETORIA</strong></td>
+                <td>Permissão do grupo DIRETORIA na Figura 10 e composição no Esquema 3 / Esquema 4</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">Get-ADGroupMember DIRETORIA | Select Name</span>
+                    <button type="button" class="copy-btn" data-copy="Get-ADGroupMember DIRETORIA | Select Name">Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Volume X: de 5 GB</strong></td>
+                <td>Volume <code class="inline-code">novo volume (X:)</code> e sete pastas nas Figuras 10 a 16; Esquema 5</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">Get-Volume -DriveLetter X</span>
+                    <button type="button" class="copy-btn" data-copy="Get-Volume -DriveLetter X">Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Permissões NTFS</strong></td>
+                <td>Figuras 10 a 16</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">icacls X:\DIRETORIA</span>
+                    <button type="button" class="copy-btn" data-copy="icacls X:\DIRETORIA">Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Compartilhamento</strong></td>
+                <td>Esquema 5 (pasta <code class="inline-code">X:</code> e permissões)</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">Get-SmbShare</span>
+                    <button type="button" class="copy-btn" data-copy="Get-SmbShare">Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Estação cliente no domínio</strong></td>
+                <td>Esquema 8 (fluxo do ingresso)</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">systeminfo | findstr /B /C:"Domain"</span>
+                    <button type="button" class="copy-btn" data-copy='systeminfo | findstr /B /C:"Domain"'>Copiar</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>GPO aplicada</strong></td>
+                <td>Esquema 9 (vinculação e efeito esperado)</td>
+                <td>
+                  <div class="cmd-block" style="margin: 0;">
+                    <span class="cmd-text">gpresult /r ; Get-GPO -All</span>
+                    <button type="button" class="copy-btn" data-copy="gpresult /r ; Get-GPO -All">Copiar</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 24/24 -->
+    <section class="slide" data-section="1.2 MANUAL DE INSTALAÇÃO E CONFIGURAÇÃO" data-title="24. Referências Bibliográficas e Checklist do Modo Prático">
+      <div class="slide-inner">
+        <div class="kicker-row stagger">
+          <span><span class="kicker-num">SLIDE 24</span> REFERÊNCIAS &amp; ENCERRAMENTO</span>
+          <span>KUROSE &amp; ROSS (2021) • MICROSOFT ([S.D.]A–[S.D.]S) • EQUIPE 1DT</span>
+        </div>
+        <h2 class="slide-title stagger">Referências Bibliográficas e Checklist Prático</h2>
+        <p class="slide-subtitle stagger">Fontes técnicas utilizadas no trabalho e checklist interativo ativado no Modo Prático.</p>
+
+        <div class="swiss-box tinted stagger">
+          <div class="box-label"><span>REFERÊNCIAS BIBLIOGRÁFICAS</span><span>KUROSE &amp; ROSS (2021) • MICROSOFT ([S.D.]A–[S.D.]S)</span></div>
+          <p style="font-size: 12.8px; line-height: 1.68; color: var(--ink-alt);">
+            <strong>KUROSE</strong>, James F.; <strong>ROSS</strong>, Keith W. <em>Redes de computadores e a Internet: uma abordagem top-down</em>. 8. ed. São Paulo: Pearson, 2021.<br />
+            <strong>MICROSOFT.</strong> Documentação técnica Microsoft Learn e TechNet ([s.d.]a–[s.d.]s): <em>AD DS configuration wizard page descriptions</em> ([s.d.]a); <em>AD DS Overview</em> ([s.d.]b); <em>AD Structure and Storage Technologies</em> ([s.d.]c); <em>Define AD DS</em> ([s.d.]d); <em>Define GPOs</em> ([s.d.]e); <em>Define users, groups, and computers</em> ([s.d.]f); <em>FAQ about IE ESC</em> ([s.d.]g); <em>Group Policy overview</em> ([s.d.]h); <em>Group Policy processing</em> ([s.d.]i); <em>Group scope</em> ([s.d.]j); <em>Information about AD DS</em> ([s.d.]k); <em>Install AD DS</em> ([s.d.]l); <em>Install-ADDSForest</em> ([s.d.]m); <em>Maximum tolerance for computer clock synchronization</em> ([s.d.]n); <em>Policy CSP - ADMX_ControlPanel</em> ([s.d.]o); <em>Share and NTFS Permissions on a File Server</em> ([s.d.]p); <em>Understand file and folder permissions</em> ([s.d.]q); <em>Understand security groups</em> ([s.d.]r); <em>Understanding the Active Directory logical model</em> ([s.d.]s).
+          </p>
+        </div>
+
+        <div class="fala-alunos stagger">
+          <span class="fala-alunos-tag">Encerramento da Equipe (Julio, Kevin, Lucas e Samuel — 1DT)</span>
+          <p>
+            Agradecemos ao <strong>Prof. Anderson Delgado Fontes</strong> e a todos pela atenção. Estamos à disposição para perguntas e demonstrações sobre o nosso laboratório de <strong>Windows Server 2022</strong> e <strong>Active Directory Domain Services</strong>!
+          </p>
+        </div>
+
+        <!-- PRACTICAL CHECKLIST VISIBLE WHEN PRACTICAL MODE IS ACTIVE -->
+        <div class="swiss-box practical-only" style="margin-top: 14px;">
+          <div class="box-label">
+            <span>CHECKLIST INTERATIVO DO MODO PRÁTICO</span>
+            <span id="checklistProgress">0 / 8 CONCLUÍDOS</span>
+          </div>
+          <div id="practicalChecklist" style="margin-top: 10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- INDEX DRAWER & INSTANT SEARCH -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer-panel" id="drawerPanel" aria-label="Índice de slides">
+    <div class="drawer-head">
+      <div>
+        <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--cyan-deep);">NAVEGAÇÃO RÁPIDA</div>
+        <div style="font-size: 17px; font-weight: 800; color: var(--ink);">Índice dos 24 Slides</div>
+      </div>
+      <button type="button" class="nav-btn" id="btnCloseDrawer">Fechar [Esc]</button>
+    </div>
+    <div style="padding: 0 20px 10px; border-bottom: 1px solid var(--border-light);">
+      <input type="search" class="drawer-search" id="drawerSearch" placeholder="Buscar tópico, comando, IP, GPO, OU, NTFS..." />
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <footer class="footerbar">
+    <div class="nav-group">
+      <button type="button" class="nav-btn" id="btnPrev" disabled>&larr; Anterior</button>
+      <button type="button" class="nav-btn" id="btnNext">Próximo &rarr;</button>
+    </div>
+    <div class="slide-counter" id="slideCounter">SLIDE 01 / 24</div>
+    <div class="nav-group">
+      <span class="section-pill" style="border: none; padding: 0; font-family: var(--font-mono); font-size: 11px; color: var(--muted);">Setas &larr; &rarr; • Espaço • G • Esc</span>
+    </div>
+  </footer>
+
+  <!-- TOAST MESSAGE BOX -->
+  <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const stage = document.getElementById("stage");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const slideCounter = document.getElementById("slideCounter");
+      const progressFill = document.getElementById("progressFill");
+      const topbarSection = document.getElementById("topbarSection");
+
+      const btnPracticalMode = document.getElementById("btnPracticalMode");
+      const btnIndexToggle = document.getElementById("btnIndexToggle");
+      const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const drawerPanel = document.getElementById("drawerPanel");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerList = document.getElementById("drawerList");
+      const toastBox = document.getElementById("toastBox");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.remove("show");
+        }, 2200);
+      }
+
+      // Restart SVG path animations cleanly when slide enters
+      function replaySlideSvgs(slideEl) {
+        const lines = slideEl.querySelectorAll(".draw-line");
+        lines.forEach((line) => {
+          line.style.transition = "none";
+          line.style.strokeDashoffset = "520";
+          void line.getBoundingClientRect();
+          line.style.transition = "stroke-dashoffset 1.15s cubic-bezier(0.22, 1, 0.36, 1)";
+          line.style.strokeDashoffset = "0";
+        });
+      }
+
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        slides[currentIndex].classList.remove("active");
+        currentIndex = index;
+        const activeSlide = slides[currentIndex];
+        activeSlide.scrollTop = 0;
+        activeSlide.classList.add("active");
+        replaySlideSvgs(activeSlide);
+
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === totalSlides - 1;
+
+        const numStr = String(currentIndex + 1).padStart(2, "0");
+        const totStr = String(totalSlides).padStart(2, "0");
+        slideCounter.textContent = `SLIDE ${numStr} / ${totStr}`;
+        progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+        topbarSection.textContent = activeSlide.dataset.section || "";
+
+        if (currentIndex === 0) {
+          startTypewriter();
+        }
+        renderDrawerIndex(drawerSearch.value);
+      }
+
+      btnPrev.addEventListener("click", () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener("click", () => goToSlide(currentIndex + 1));
+
+      document.addEventListener("keydown", (e) => {
+        if (document.activeElement === drawerSearch) {
+          if (e.key === "Escape") closeDrawer();
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp" || (e.key === " " && e.shiftKey)) {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "Escape") {
+          closeDrawer();
+        }
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      stage.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      stage.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goToSlide(currentIndex + 1);
+            else goToSlide(currentIndex - 1);
+          }
+        }
+      }, { passive: true });
+
+      // Typewriter on Slide 01
+      const heroTypewriterEl = document.getElementById("heroTypewriter");
+      const replayTypeBtn = document.getElementById("replayTypeBtn");
+      const heroPhrase = "Active Directory &\nWindows Server 2022.";
+      let typeTimer = null;
+
+      function startTypewriter() {
+        clearTimeout(typeTimer);
+        heroTypewriterEl.innerHTML = "";
+        let i = 0;
+        const cursor = document.createElement("span");
+        cursor.className = "cursor-block";
+
+        function step() {
+          if (i <= heroPhrase.length) {
+            const slice = heroPhrase.slice(0, i).replace(/\n/g, "<br>");
+            heroTypewriterEl.innerHTML = slice;
+            heroTypewriterEl.appendChild(cursor);
+            i++;
+            typeTimer = setTimeout(step, 32);
+          }
+        }
+        step();
+      }
+
+      replayTypeBtn.addEventListener("click", startTypewriter);
+
+      // Copy command buttons
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".copy-btn");
+        if (!btn) return;
+        const textToCopy = btn.getAttribute("data-copy") || "";
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = textToCopy;
+          temp.setAttribute("readonly", "");
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+
+          const prevText = btn.textContent;
+          btn.textContent = "Copiado ✓";
+          btn.classList.add("copied");
+          showToast(`Copiado: ${textToCopy}`);
+          setTimeout(() => {
+            btn.textContent = prevText;
+            btn.classList.remove("copied");
+          }, 1500);
+        } catch (err) {
+          showToast("Não foi possível copiar o comando.");
+        }
+      });
+
+      // Interactive NTFS Access Simulator (Slide 21)
+      const folders = ["DIRETORIA", "RH", "FINANCEIRO", "SUPORTE", "DESENVOLVIMENTO", "TREINAMENTO", "PUBLICO"];
+      const groupUsers = {
+        DIRETORIA: "Ricardo e Amelia",
+        RH: "Sandra e Ivan",
+        FINANCEIRO: "Carla e Fabio",
+        SUPORTE: "Patricia e Tales",
+        DESENVOLVIMENTO: "Laura e Mario",
+        TREINAMENTO: "Antonio"
+      };
+      let selectedGroup = "DIRETORIA";
+
+      const matrixGroupButtons = document.getElementById("matrixGroupButtons");
+      const matrixFolderGrid = document.getElementById("matrixFolderGrid");
+      const matrixFeedback = document.getElementById("matrixFeedback");
+
+      function renderMatrix() {
+        matrixGroupButtons.querySelectorAll(".sim-pill").forEach((pill) => {
+          pill.classList.toggle("selected", pill.dataset.group === selectedGroup);
+        });
+
+        matrixFolderGrid.innerHTML = "";
+        folders.forEach((folder) => {
+          const hasAccess = folder === selectedGroup || folder === "PUBLICO";
+          const card = document.createElement("div");
+          card.className = `folder-card ${hasAccess ? "allowed" : "denied"}`;
+          card.innerHTML = `
+            <div style="font-family: var(--font-mono); font-size: 10px; opacity: 0.85;">X:\\${folder}</div>
+            <div style="font-weight: 700; font-size: 12.5px; margin-top: 2px;">${folder}</div>
+            <span class="folder-status">${hasAccess ? "MODIFICAR" : "BLOQUEADO"}</span>
+          `;
+          card.addEventListener("click", () => {
+            const users = groupUsers[selectedGroup];
+            if (hasAccess) {
+              matrixFeedback.textContent = `✓ Permitido (${users} / ${selectedGroup}) em X:\\${folder}: permissão NTFS Modificar (ler, criar, alterar e excluir).`;
+            } else {
+              matrixFeedback.textContent = `✕ Bloqueado (${users} / ${selectedGroup}) em X:\\${folder}: sem permissão NTFS para ${selectedGroup}.`;
+            }
+          });
+          matrixFolderGrid.appendChild(card);
+        });
+      }
+
+      matrixGroupButtons.addEventListener("click", (e) => {
+        const pill = e.target.closest(".sim-pill");
+        if (!pill) return;
+        selectedGroup = pill.dataset.group;
+        renderMatrix();
+        matrixFeedback.textContent = `Grupo ${selectedGroup} (${groupUsers[selectedGroup]}): acesso Modificar em X:\\${selectedGroup} e X:\\PUBLICO; bloqueado nos demais setores.`;
+      });
+
+      // Interactive GPO Cascade Simulator (Slide 12)
+      const gpoData = [
+        {
+          title: "1. Política Local (Local GPO)",
+          text: "Primeira camada aplicada na máquina. Em um ambiente gerenciado por domínio, as GPOs vinculadas a site, domínio e OUs são aplicadas posteriormente e prevalecem sobre configurações locais conflitantes."
+        },
+        {
+          title: "2. Site do Active Directory",
+          text: "Segunda camada na ordem de processamento: vinculada a sites do AD para configurações associadas à topologia de rede."
+        },
+        {
+          title: "3. Domínio (empresa.local)",
+          text: "Terceira camada: afeta objetos no escopo do domínio empresa.local (ex.: vincular GPO-Bloqueio-PainelControle ao domínio ou à OU Departamentos)."
+        },
+        {
+          title: "4. OU Pai (Departamentos)",
+          text: "Quarta camada: em OUs aninhadas, as GPOs vinculadas à OU pai (Departamentos) são processadas antes das GPOs vinculadas às OUs filhas."
+        },
+        {
+          title: "5. OU Filha (DIRETORIA, RH, FINANCEIRO, SUPORTE, DESENVOLVIMENTO, TREINAMENTO)",
+          text: "Quinta camada: processada após a OU pai; configurações aplicadas posteriormente sobrescrevem configurações anteriores conflitantes."
+        }
+      ];
+
+      const gpoButtons = Array.from(document.querySelectorAll(".gpo-step-btn"));
+      const gpoDetailTitle = document.getElementById("gpoDetailTitle");
+      const gpoDetailText = document.getElementById("gpoDetailText");
+
+      gpoButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.gpo);
+          gpoButtons.forEach((b) => b.classList.toggle("active", b === btn));
+          if (gpoData[idx]) {
+            gpoDetailTitle.textContent = gpoData[idx].title;
+            gpoDetailText.textContent = gpoData[idx].text;
+          }
+        });
+      });
+
+      // Practical Mode Checklist (Slide 24)
+      const checklistItems = [
+        "Etapa 1: Criar VMs WS2022-DC01 (4096 MB RAM, 50 GB VDI) e Cliente-Win10/11 no VirtualBox na rede interna intnet.",
+        "Etapa 2 (Instalação e 4 pós-configurações): Instalar Windows Server 2022 Standard Evaluation (Experiência com Ambiente Gráfico), senha Administrador (ex. Senha@123), fuso (UTC-03:00) Brasília, host SRV-AD01 (WORKGROUP), IP estático 192.168.10.10 / 255.255.255.0 / gateway 192.168.10.1 / DNS 192.168.10.10 e IE ESC Off.",
+        "Etapa 3: Instalar função AD DS, promover a controlador de domínio da nova floresta empresa.local (NetBIOS EMPRESA, DNS, Global Catalog, senha DSRM), reiniciar e entrar como EMPRESA\\Administrador.",
+        "Etapa 4: Criar OU Departamentos + 6 OUs, 11 usuários (senha ex. User@123, sem alterar no próximo logon, senha nunca expira) e 6 grupos de segurança (escopo Global) e capturar a aba Membros.",
+        "Etapa 5: Adicionar disco VDI de 5 GB, criar volume NTFS X: (Dados / novo volume), criar 7 pastas, desabilitar herança e converter em explícitas, remover Users padrão, manter SYSTEM e Administradores, aplicar Modificar e manter compartilhamento Controle Total para Todos.",
+        "Ajustes NTFS: Corrigir TREINAMENTO de Read & execute para Modificar e comprovar todos os 6 grupos em PUBLICO (ex.: icacls).",
+        "Etapa 6 (Cliente e GPO): Configurar IP 192.168.10.50 e DNS 192.168.10.10 na VM cliente, ingressar em empresa.local, criar/vincular GPO-Bloqueio-PainelControle (Proibir acesso ao Painel de Controle e Configurações do PC = Habilitado).",
+        "Teste final: Rodar gpupdate /force no cliente, confirmar bloqueio do Painel de Controle/Configurações e testar sandra (RH e PUBLICO permitidos; FINANCEIRO bloqueado)."
+      ];
+
+      const practicalChecklistEl = document.getElementById("practicalChecklist");
+      const checklistProgressEl = document.getElementById("checklistProgress");
+      let checkedCount = 0;
+
+      function updateChecklistCounter() {
+        checklistProgressEl.textContent = `${checkedCount} / ${checklistItems.length} CONCLUÍDOS`;
+      }
+
+      checklistItems.forEach((labelText, idx) => {
+        const row = document.createElement("label");
+        row.className = "check-row";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.id = `chk_${idx}`;
+        const span = document.createElement("span");
+        span.textContent = labelText;
+        span.style.fontSize = "13.5px";
+
+        cb.addEventListener("change", () => {
+          row.classList.toggle("done", cb.checked);
+          checkedCount += cb.checked ? 1 : -1;
+          updateChecklistCounter();
+        });
+
+        row.appendChild(cb);
+        row.appendChild(span);
+        practicalChecklistEl.appendChild(row);
+      });
+      updateChecklistCounter();
+
+      btnPracticalMode.addEventListener("click", () => {
+        const isOn = document.body.classList.toggle("practical-mode");
+        btnPracticalMode.classList.toggle("active", isOn);
+        showToast(isOn ? "Modo Prático ativado: checklist visível no Slide 24." : "Modo Prático desativado.");
+      });
+
+      // Index Drawer & Search
+      function openDrawer() {
+        drawerBackdrop.classList.add("open");
+        drawerPanel.classList.add("open");
+        renderDrawerIndex(drawerSearch.value);
+        setTimeout(() => drawerSearch.focus(), 120);
+      }
+
+      function closeDrawer() {
+        drawerBackdrop.classList.remove("open");
+        drawerPanel.classList.remove("open");
+      }
+
+      function toggleDrawer() {
+        if (drawerPanel.classList.contains("open")) closeDrawer();
+        else openDrawer();
+      }
+
+      function renderDrawerIndex(query = "") {
+        const q = query.trim().toLowerCase();
+        drawerList.innerHTML = "";
+
+        slides.forEach((sl, idx) => {
+          const title = sl.dataset.title || `Slide ${idx + 1}`;
+          const section = sl.dataset.section || "";
+          const textBlob = `${title} ${section} ${sl.innerText}`.toLowerCase();
+          if (q && !textBlob.includes(q)) return;
+
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = `index-item ${idx === currentIndex ? "current" : ""}`;
+          item.innerHTML = `
+            <span style="font-family: var(--font-mono); font-weight: 700; font-size: 12px;">${String(idx + 1).padStart(2, "0")}</span>
+            <span>
+              <div style="font-weight: 700; font-size: 13.5px;">${title}</div>
+              <div style="font-family: var(--font-mono); font-size: 10px; opacity: 0.78; margin-top: 2px;">${section}</div>
+            </span>
+          `;
+          item.addEventListener("click", () => {
+            goToSlide(idx);
+            closeDrawer();
+          });
+          drawerList.appendChild(item);
+        });
+      }
+
+      btnIndexToggle.addEventListener("click", toggleDrawer);
+      btnCloseDrawer.addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+      drawerSearch.addEventListener("input", (e) => renderDrawerIndex(e.target.value));
+
+      // Initialize
+      renderMatrix();
+      renderDrawerIndex();
+      startTypewriter();
+    })();
+  </script>
+</body>
+</html>
